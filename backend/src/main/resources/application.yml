@@ -1,0 +1,74 @@
+
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: healthnavigator-ai
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3307/healthnavigator_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata}
+    username: ${DB_USERNAME:hn_backend}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:HealthNavigatorLocalDevJwtSecretKeyMustBeAtLeast32BytesLong2026!}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+  groq:
+    api-key: ${GROQ_API_KEY:}
+    base-url: ${GROQ_API_BASE_URL:https://api.groq.com/openai/v1}
+    model: ${GROQ_MODEL:openai/gpt-oss-120b}
+    timeout-seconds: ${GROQ_TIMEOUT_SECONDS:45}
+
+  ocr:
+    tesseract-cmd: ${TESSERACT_CMD:tesseract}
+    language: ${TESSERACT_LANG:eng}
+    max-pdf-pages: ${OCR_MAX_PDF_PAGES:5}
+    dpi: ${OCR_PDF_DPI:200}
+    timeout-seconds: ${OCR_TIMEOUT_SECONDS:60}
+
+  uploads:
+    dir: ${UPLOAD_DIR:./uploads}
+    retention-days: ${REPORT_RETENTION_DAYS:30}
+    max-file-bytes: 10485760
+
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+  seed:
+    enabled: ${SEED_DEMO_DATA:true}
+    admin-email: ${SEED_ADMIN_EMAIL:admin@healthnavigator.demo}
+    admin-password: ${SEED_ADMIN_PASSWORD:Admin@12345}
+    patient-email: ${SEED_PATIENT_EMAIL:patient@healthnavigator.demo}
+    patient-password: ${SEED_PATIENT_PASSWORD:Patient@12345}

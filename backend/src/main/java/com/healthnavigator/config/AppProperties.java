@@ -1,0 +1,113 @@
+package com.healthnavigator.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+@Component
+@ConfigurationProperties(prefix = "app")
+public class AppProperties {
+
+    private Jwt jwt = new Jwt();
+    private Groq groq = new Groq();
+    private Ocr ocr = new Ocr();
+    private Uploads uploads = new Uploads();
+    private Cors cors = new Cors();
+    private Seed seed = new Seed();
+
+    public static class Jwt {
+        private String secret;
+        private long expirationMs = 86400000L;
+        public String getSecret() { return secret; }
+        public void setSecret(String secret) { this.secret = secret; }
+        public long getExpirationMs() { return expirationMs; }
+        public void setExpirationMs(long expirationMs) { this.expirationMs = expirationMs; }
+    }
+
+    public static class Groq {
+        private String apiKey = "";
+        private String baseUrl = "https://api.groq.com/openai/v1";
+        private String model = "openai/gpt-oss-120b";
+        private int timeoutSeconds = 45;
+        public String getApiKey() { return apiKey; }
+        public void setApiKey(String apiKey) { this.apiKey = apiKey; }
+        public String getBaseUrl() { return baseUrl; }
+        public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
+        public String getModel() { return model; }
+        public void setModel(String model) { this.model = model; }
+        public int getTimeoutSeconds() { return timeoutSeconds; }
+        public void setTimeoutSeconds(int timeoutSeconds) { this.timeoutSeconds = timeoutSeconds; }
+        public boolean isConfigured() {
+            return apiKey != null && !apiKey.isBlank() && !apiKey.contains("your_groq_api_key");
+        }
+    }
+
+    public static class Ocr {
+        private String tesseractCmd = "tesseract";
+        private String language = "eng";
+        private int maxPdfPages = 5;
+        private int dpi = 200;
+        private int timeoutSeconds = 60;
+        public String getTesseractCmd() { return tesseractCmd; }
+        public void setTesseractCmd(String tesseractCmd) { this.tesseractCmd = tesseractCmd; }
+        public String getLanguage() { return language; }
+        public void setLanguage(String language) { this.language = language; }
+        public int getMaxPdfPages() { return maxPdfPages; }
+        public void setMaxPdfPages(int maxPdfPages) { this.maxPdfPages = maxPdfPages; }
+        public int getDpi() { return dpi; }
+        public void setDpi(int dpi) { this.dpi = dpi; }
+        public int getTimeoutSeconds() { return timeoutSeconds; }
+        public void setTimeoutSeconds(int timeoutSeconds) { this.timeoutSeconds = timeoutSeconds; }
+    }
+
+    public static class Uploads {
+        private String dir = "./uploads";
+        private int retentionDays = 30;
+        private long maxFileBytes = 10485760L;
+        public String getDir() { return dir; }
+        public void setDir(String dir) { this.dir = dir; }
+        public int getRetentionDays() { return retentionDays; }
+        public void setRetentionDays(int retentionDays) { this.retentionDays = retentionDays; }
+        public long getMaxFileBytes() { return maxFileBytes; }
+        public void setMaxFileBytes(long maxFileBytes) { this.maxFileBytes = maxFileBytes; }
+    }
+
+    public static class Cors {
+        private String allowedOrigins = "http://localhost:5173";
+        public String getAllowedOrigins() { return allowedOrigins; }
+        public void setAllowedOrigins(String allowedOrigins) { this.allowedOrigins = allowedOrigins; }
+        public List<String> getAllowedOriginList() {
+            if (allowedOrigins == null || allowedOrigins.isBlank()) return List.of("http://localhost:5173");
+            List<String> list = new ArrayList<>();
+            Arrays.stream(allowedOrigins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).forEach(list::add);
+            return list;
+        }
+    }
+
+    public static class Seed {
+        private boolean enabled = true;
+        private String adminEmail = "admin@healthnavigator.demo";
+        private String adminPassword = "Admin@12345";
+        private String patientEmail = "patient@healthnavigator.demo";
+        private String patientPassword = "Patient@12345";
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public String getAdminEmail() { return adminEmail; }
+        public void setAdminEmail(String adminEmail) { this.adminEmail = adminEmail; }
+        public String getAdminPassword() { return adminPassword; }
+        public void setAdminPassword(String adminPassword) { this.adminPassword = adminPassword; }
+        public String getPatientEmail() { return patientEmail; }
+        public void setPatientEmail(String patientEmail) { this.patientEmail = patientEmail; }
+        public String getPatientPassword() { return patientPassword; }
+        public void setPatientPassword(String patientPassword) { this.patientPassword = patientPassword; }
+    }
+
+    public Jwt getJwt() { return jwt; }
+    public Groq getGroq() { return groq; }
+    public Ocr getOcr() { return ocr; }
+    public Uploads getUploads() { return uploads; }
+    public Cors getCors() { return cors; }
+    public Seed getSeed() { return seed; }
+}

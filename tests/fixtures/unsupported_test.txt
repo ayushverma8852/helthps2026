@@ -1,0 +1,3 @@
+SYNTHETIC DEMO - NOT A REAL PATIENT REPORT
+Unsupported plain-text upload validation test fixture.
+Hemoglobin 11.2 g/dL (12.0 - 15.5)

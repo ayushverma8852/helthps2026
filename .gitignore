@@ -1,0 +1,42 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+*.key
+*.pem
+
+# Java / Maven / Spring Boot / Runtime
+backend/target/
+backend/uploads/
+uploads/
+backend/.secrets/
+backend/.runtime/
+.runtime/
+backend/logs/
+logs/
+*.dpapi
+*.pid
+*.bak
+*.class
+*.jar
+*.war
+*.log
+
+# Node / Vite / React
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
