@@ -5,11 +5,12 @@ import 'leaflet/dist/leaflet.css';
 import { HOSPITAL_TYPE_LABELS } from '../utils/format.js';
 
 // Custom clean SVG marker icon (avoids broken Vite default PNG marker URLs)
-function createMarkerIcon(color = '#0f7e7b', active = false) {
-  const size = active ? 34 : 28;
+function createMarkerIcon(color = '#02462E', active = false) {
+  const size = active ? 32 : 26;
+  const ring = active ? '#FEC700' : '#ffffff';
   return L.divIcon({
     className: 'custom-hn-marker',
-    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:3px solid #ffffff;box-shadow:0 3px 10px rgba(15,23,42,0.28);display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:700;">+</div>`,
+    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:3px solid ${ring};box-shadow:0 2px 6px rgba(18,33,27,0.28);display:flex;align-items:center;justify-content:center;color:${active ? '#FEC700' : '#ffffff'};font-size:13px;font-weight:700;">+</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2],
@@ -18,12 +19,12 @@ function createMarkerIcon(color = '#0f7e7b', active = false) {
 
 function getMarkerColor(type) {
   return {
-    GOVERNMENT: '#1d4ed8',
-    PRIVATE: '#0f7e7b',
-    TRUST_CHARITABLE: '#059669',
-    DIAGNOSTIC_CENTER: '#7c3aed',
-    CLINIC: '#0284c7',
-  }[type] || '#0f7e7b';
+    GOVERNMENT: '#153D2E',
+    PRIVATE: '#02462E',
+    TRUST_CHARITABLE: '#146D4D',
+    DIAGNOSTIC_CENTER: '#3A6B58',
+    CLINIC: '#2E6651',
+  }[type] || '#02462E';
 }
 
 function RecenterMap({ center }) {
@@ -45,7 +46,7 @@ export default function HospitalMap({ hospitals = [], selectedHospital = null, o
       : null;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 h-[420px] lg:h-[520px] relative">
+    <div className="overflow-hidden rounded-lg border border-line bg-subtle h-[420px] lg:h-[520px] relative">
       <MapContainer center={defaultCenter} zoom={12} scrollWheelZoom className="h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -62,14 +63,14 @@ export default function HospitalMap({ hospitals = [], selectedHospital = null, o
               eventHandlers={{ click: () => onSelect && onSelect(h) }}
             >
               <Popup>
-                <div className="min-w-[200px] space-y-1.5 text-slate-800">
+                <div className="min-w-[200px] space-y-1.5 text-ink">
                   <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
                     {HOSPITAL_TYPE_LABELS[h.hospitalType] || h.hospitalType}
                   </p>
                   <p className="text-sm font-bold leading-snug">{h.name}</p>
-                  <p className="text-xs text-slate-600">{h.area ? `${h.area}, ` : ''}{h.city}</p>
-                  <p className="text-[11px] text-sky-700 font-medium">
-                    Approximate neighborhood pin (Sample Demo)
+                  <p className="text-xs text-ink-secondary">{h.area ? `${h.area}, ` : ''}{h.city}</p>
+                  <p className="text-[11px] text-ink-muted">
+                    Approximate neighborhood pin · Sample data
                   </p>
                   {onSelect && (
                     <button

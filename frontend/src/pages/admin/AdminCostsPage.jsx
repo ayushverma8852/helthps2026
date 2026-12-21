@@ -144,27 +144,27 @@ export default function AdminCostsPage() {
         <div className="hn-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500">
+              <thead className="bg-subtle/60 border-b border-line text-ink-muted">
                 <tr>
-                  <th className="px-5 py-3">Treatment</th>
-                  <th className="px-3 py-3">City / Category</th>
-                  <th className="px-3 py-3">Range (INR)</th>
-                  <th className="px-3 py-3">Verification</th>
-                  <th className="px-3 py-3">Updated</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3 font-medium">Treatment</th>
+                  <th className="px-3 py-3 font-medium">City / Category</th>
+                  <th className="px-3 py-3 font-medium">Range (INR)</th>
+                  <th className="px-3 py-3 font-medium">Verification</th>
+                  <th className="px-3 py-3 font-medium">Updated</th>
+                  <th className="px-5 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {records.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-semibold text-slate-900">{r.treatmentName}</td>
-                    <td className="px-3 py-3 text-slate-600">{r.city} · {HOSPITAL_TYPE_LABELS[r.hospitalCategory]}</td>
-                    <td className="px-3 py-3 font-medium text-slate-800">{formatINR(r.minCost)} – {formatINR(r.maxCost)}</td>
-                    <td className="px-3 py-3"><VerificationBadge status={r.verificationStatus} /></td>
-                    <td className="px-3 py-3 text-slate-500">{formatDate(r.lastUpdatedDate)}</td>
+                  <tr key={r.id} className="hover:bg-subtle/40 transition">
+                    <td className="px-5 py-3 font-semibold text-ink">{r.treatmentName}</td>
+                    <td className="px-3 py-3 text-ink-secondary">{r.city} · {HOSPITAL_TYPE_LABELS[r.hospitalCategory]}</td>
+                    <td className="px-3 py-3 font-medium text-ink tabular-nums">{formatINR(r.minCost)} – {formatINR(r.maxCost)}</td>
+                    <td className="px-3 py-3"><VerificationBadge status={r.verificationStatus} subtle /></td>
+                    <td className="px-3 py-3 text-ink-muted tabular-nums">{formatDate(r.lastUpdatedDate)}</td>
                     <td className="px-5 py-3 text-right whitespace-nowrap">
-                      <button onClick={() => openEdit(r)} className="p-1.5 text-slate-500 hover:text-brand-700"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => handleDelete(r.id)} className="p-1.5 text-slate-500 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => openEdit(r)} className="p-1.5 text-ink-muted hover:text-brand-700"><Pencil className="h-4 w-4" /></button>
+                      <button onClick={() => handleDelete(r.id)} className="p-1.5 text-ink-muted hover:text-rose-700"><Trash2 className="h-4 w-4" /></button>
                     </td>
                   </tr>
                 ))}
@@ -211,11 +211,11 @@ export default function AdminCostsPage() {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-600">Itemized Breakdown</p>
+              <p className="text-xs font-semibold text-ink-secondary">Itemized Breakdown</p>
               <button type="button" onClick={addLineItem} className="hn-btn-secondary py-1 px-2.5 text-xs"><Plus className="h-3.5 w-3.5" /> Add Item</button>
             </div>
             {form.items.map((item, idx) => (
-              <div key={idx} className="grid gap-2 sm:grid-cols-12 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+              <div key={idx} className="grid gap-2 sm:grid-cols-12 items-center bg-subtle/60 p-2.5 rounded-xl border border-line">
                 <select className="hn-input py-1.5 text-xs sm:col-span-3" value={item.category} onChange={(e) => updateLineItem(idx, 'category', e.target.value)}>
                   {Object.entries(COST_ITEM_CATEGORY_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
@@ -223,7 +223,7 @@ export default function AdminCostsPage() {
                 <input type="number" className="hn-input py-1.5 text-xs sm:col-span-2" placeholder="Min" value={item.minAmount} onChange={(e) => updateLineItem(idx, 'minAmount', e.target.value)} />
                 <input type="number" className="hn-input py-1.5 text-xs sm:col-span-2" placeholder="Avg" value={item.avgAmount} onChange={(e) => updateLineItem(idx, 'avgAmount', e.target.value)} />
                 <input type="number" className="hn-input py-1.5 text-xs sm:col-span-1" placeholder="Max" value={item.maxAmount} onChange={(e) => updateLineItem(idx, 'maxAmount', e.target.value)} />
-                <button type="button" onClick={() => removeLineItem(idx)} className="sm:col-span-1 p-1.5 text-slate-400 hover:text-rose-600 justify-self-center"><Trash2 className="h-4 w-4" /></button>
+                <button type="button" onClick={() => removeLineItem(idx)} className="sm:col-span-1 p-1.5 text-ink-muted hover:text-rose-700 justify-self-center"><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
           </div>

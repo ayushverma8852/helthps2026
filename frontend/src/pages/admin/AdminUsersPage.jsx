@@ -45,7 +45,7 @@ export default function AdminUsersPage() {
 
       <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2 max-w-md">
         <div className="relative flex-1">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
+          <Search className="h-4 w-4 text-ink-muted absolute left-3 top-2.5" />
           <input className="hn-input pl-9" placeholder="Search name or email..." value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <button type="submit" className="hn-btn-primary">Search</button>
@@ -55,25 +55,25 @@ export default function AdminUsersPage() {
         <div className="hn-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500">
+              <thead className="bg-subtle/60 border-b border-line text-ink-muted">
                 <tr>
-                  <th className="px-5 py-3">Name</th>
-                  <th className="px-3 py-3">Email</th>
-                  <th className="px-3 py-3">Role</th>
-                  <th className="px-3 py-3">Language</th>
-                  <th className="px-3 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Action</th>
+                  <th className="px-5 py-3 font-medium">Name</th>
+                  <th className="px-3 py-3 font-medium">Email</th>
+                  <th className="px-3 py-3 font-medium">Role</th>
+                  <th className="px-3 py-3 font-medium">Language</th>
+                  <th className="px-3 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 text-right font-medium">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-semibold text-slate-900">{u.fullName}</td>
-                    <td className="px-3 py-3 text-slate-600">{u.email}</td>
-                    <td className="px-3 py-3"><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">{u.role}</span></td>
-                    <td className="px-3 py-3 text-slate-600">{u.preferredLanguage}</td>
+                  <tr key={u.id} className="hover:bg-subtle/40 transition">
+                    <td className="px-5 py-3 font-semibold text-ink">{u.fullName}</td>
+                    <td className="px-3 py-3 text-ink-secondary">{u.email}</td>
+                    <td className="px-3 py-3"><span className="rounded-md bg-subtle border border-line px-2 py-0.5 text-[11px] font-medium text-ink-secondary">{u.role}</span></td>
+                    <td className="px-3 py-3 text-ink-secondary">{u.preferredLanguage}</td>
                     <td className="px-3 py-3">
-                      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${u.active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                      <span className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${u.active ? 'bg-brand-50 text-brand-700 border border-brand-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
                         {u.active ? 'Active' : 'Inactive'}
                       </span>
                     </td>

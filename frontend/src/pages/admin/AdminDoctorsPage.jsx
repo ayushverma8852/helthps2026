@@ -103,25 +103,25 @@ export default function AdminDoctorsPage() {
         <div className="hn-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500">
+              <thead className="bg-subtle/60 border-b border-line text-ink-muted">
                 <tr>
-                  <th className="px-5 py-3">Name</th>
-                  <th className="px-3 py-3">Specialty</th>
-                  <th className="px-3 py-3">Hospital</th>
-                  <th className="px-3 py-3">Verification</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3 font-medium">Name</th>
+                  <th className="px-3 py-3 font-medium">Specialty</th>
+                  <th className="px-3 py-3 font-medium">Hospital</th>
+                  <th className="px-3 py-3 font-medium">Verification</th>
+                  <th className="px-5 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {items.map((d) => (
-                  <tr key={d.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-semibold text-slate-900">{d.fullName}</td>
-                    <td className="px-3 py-3 text-slate-600">{d.specialty}</td>
-                    <td className="px-3 py-3 text-slate-600">{d.hospitalName || '—'}</td>
-                    <td className="px-3 py-3"><VerificationBadge status={d.verificationStatus} /></td>
+                  <tr key={d.id} className="hover:bg-subtle/40 transition">
+                    <td className="px-5 py-3 font-semibold text-ink">{d.fullName}</td>
+                    <td className="px-3 py-3 text-ink-secondary">{d.specialty}</td>
+                    <td className="px-3 py-3 text-ink-secondary">{d.hospitalName || '—'}</td>
+                    <td className="px-3 py-3"><VerificationBadge status={d.verificationStatus} subtle /></td>
                     <td className="px-5 py-3 text-right whitespace-nowrap">
-                      <button onClick={() => openEdit(d)} className="p-1.5 text-slate-500 hover:text-brand-700"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => handleDelete(d.id)} className="p-1.5 text-slate-500 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => openEdit(d)} className="p-1.5 text-ink-muted hover:text-brand-700"><Pencil className="h-4 w-4" /></button>
+                      <button onClick={() => handleDelete(d.id)} className="p-1.5 text-ink-muted hover:text-rose-700"><Trash2 className="h-4 w-4" /></button>
                     </td>
                   </tr>
                 ))}

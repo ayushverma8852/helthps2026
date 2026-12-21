@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Bell, CalendarCheck, CheckCircle2, Circle, NotebookPen, Pencil, Plus, Trash2, User } from 'lucide-react';
 import api, { getApiError } from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { DisclaimerBanner, EmptyState, LoadingState, Modal, PageHeader } from '../../components/UI.jsx';
+import { InlineNotice, LoadingState, Modal, PageHeader } from '../../components/UI.jsx';
 import { formatDate, REMINDER_TYPE_LABELS } from '../../utils/format.js';
 
 export default function PlannerPage() {
@@ -262,20 +262,21 @@ export default function PlannerPage() {
   ];
 
   return (
-    <div className="space-y-5 fade-in">
+    <div className="space-y-6 fade-in">
       <PageHeader
-        eyebrow="My Health"
-        title="Personalized Healthcare Planner"
-        subtitle="Organize your visits, preventive checkups, user-entered reminders, and private notes in one calm workspace."
+        title="Planner"
+        subtitle="Keep track of upcoming visits, personal reminders, health notes, and your health profile."
       />
 
-      <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3">
+      <div className="flex flex-wrap gap-6 border-b border-line">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === id ? 'bg-[#0D9488] text-white shadow-sm' : 'bg-white border border-[#E2E8F0] text-[#334155] hover:bg-slate-50'
+            className={`inline-flex items-center gap-2 pb-3 -mb-px text-sm font-medium transition border-b-2 ${
+              tab === id
+                ? 'border-brand-700 text-brand-700'
+                : 'border-transparent text-ink-muted hover:text-ink'
             }`}
           >
             <Icon className="h-4 w-4" /> {label}
@@ -287,122 +288,102 @@ export default function PlannerPage() {
       {tab === 'appointments' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-1.5 rounded-xl bg-slate-100 p-1">
+            <div className="flex gap-1 rounded-md border border-line bg-surface p-0.5">
               {['UPCOMING', 'COMPLETED', 'ALL'].map((st) => (
                 <button key={st} onClick={() => setApptFilter(st)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${apptFilter === st ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
+                  className={`rounded px-3 py-1 text-xs font-medium transition ${apptFilter === st ? 'bg-brand-700 text-white' : 'text-ink-secondary hover:bg-subtle'}`}>
                   {st === 'ALL' ? 'All' : st === 'UPCOMING' ? 'Upcoming' : 'Completed'}
                 </button>
               ))}
             </div>
-            <button onClick={openNewAppointment} className="hn-btn-primary text-xs py-2">
-              <Plus className="h-4 w-4" /> Add Appointment
+            <button onClick={openNewAppointment} className="hn-btn-primary text-xs py-1.5">
+              <Plus className="h-3.5 w-3.5" /> Add appointment
             </button>
           </div>
 
-          <div className="grid gap-3">
-            {filteredAppts.length === 0 ? (
-              <EmptyState
-                illustration="planner"
-                title="No appointments in this view"
-                description="Add a visit or switch the filter to view past or completed appointments."
-                action={<button onClick={openNewAppointment} className="hn-btn-primary text-xs py-2"><Plus className="h-4 w-4" /> Add Appointment</button>}
-              />
-            ) : (
-              [...filteredAppts].sort((a, b) => (a.appointmentDate || '').localeCompare(b.appointmentDate || '')).map((a) => (
-                <div key={a.id} className="hn-card-hover p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="hidden sm:flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] shrink-0">
-                      <span className="text-[10px] font-bold uppercase leading-none">
-                        {a.appointmentDate ? new Date(`${a.appointmentDate}T00:00:00`).toLocaleDateString('en-IN', { month: 'short' }) : '—'}
-                      </span>
-                      <span className="text-lg font-extrabold leading-tight tabular-nums">
-                        {a.appointmentDate ? new Date(`${a.appointmentDate}T00:00:00`).getDate() : ''}
-                      </span>
+          {filteredAppts.length === 0 ? (
+            <p className="py-10 text-center text-sm text-ink-muted border-b border-line">No appointments in this view.</p>
+          ) : (
+            <div className="divide-y divide-line border-y border-line">
+              {filteredAppts.map((a) => (
+                <div key={a.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-semibold text-ink">{a.title}</h3>
+                      <span className={`text-[11px] font-medium ${
+                        a.status === 'COMPLETED' ? 'text-emerald-700' : 'text-brand-700'
+                      }`}>· {a.status}</span>
                     </div>
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-bold text-[#0F172A]">{a.title}</h3>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          a.status === 'COMPLETED' ? 'bg-[#ECFDF5] text-[#047857]' : a.status === 'CANCELLED' ? 'bg-slate-100 text-[#64748B]' : 'bg-[#F0FDFA] text-[#0F766E]'
-                        }`}>{a.status}</span>
-                      </div>
-                      <p className="text-xs text-[#475569]">
-                        {a.providerName || 'Provider not specified'} {a.specialty ? `· ${a.specialty}` : ''} {a.location ? `· ${a.location}` : ''}
-                      </p>
-                      {a.notes && <p className="text-xs text-[#64748B]">{a.notes}</p>}
-                    </div>
+                    <p className="text-xs text-ink-secondary">
+                      {a.providerName || 'Provider not specified'} {a.specialty ? `· ${a.specialty}` : ''} {a.location ? `· ${a.location}` : ''}
+                    </p>
+                    {a.notes && <p className="text-xs text-ink-muted">{a.notes}</p>}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                    <span className="text-xs font-medium text-ink-secondary tabular-nums mr-1">
                       {formatDate(a.appointmentDate)} {a.appointmentTime ? `· ${a.appointmentTime.slice(0, 5)}` : ''}
                     </span>
                     {a.status === 'UPCOMING' && (
-                      <button onClick={() => updateApptStatus(a, 'COMPLETED')} className="hn-btn-secondary py-1.5 px-2.5 text-xs">
+                      <button onClick={() => updateApptStatus(a, 'COMPLETED')} className="hn-btn-secondary py-1 px-2.5 text-xs">
                         Complete
                       </button>
                     )}
-                    <button onClick={() => openEditAppointment(a)} className="p-2 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-brand-50" aria-label="Edit appointment">
+                    <button onClick={() => openEditAppointment(a)} className="p-1.5 rounded text-ink-muted hover:text-brand-700 hover:bg-brand-50" aria-label="Edit appointment">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => deleteAppt(a.id)} className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">
+                    <button onClick={() => deleteAppt(a.id)} className="p-1.5 rounded text-ink-muted hover:text-rose-700 hover:bg-rose-50" aria-label="Delete">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       {/* Reminders Tab */}
       {tab === 'reminders' && (
         <div className="space-y-4">
-          <DisclaimerBanner variant="info">
-            HealthNavigator AI never creates prescriptions or alters medication instructions. Any medication reminders below are strictly <strong>user-entered</strong> personal notes.
-          </DisclaimerBanner>
-          <div className="flex justify-end">
-            <button onClick={openNewReminder} className="hn-btn-primary text-xs py-2">
-              <Plus className="h-4 w-4" /> Add Reminder
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <InlineNotice>
+              Medication reminders are strictly <strong>user-entered</strong> personal notes — never prescriptions.
+            </InlineNotice>
+            <button onClick={openNewReminder} className="hn-btn-primary text-xs py-1.5 shrink-0">
+              <Plus className="h-3.5 w-3.5" /> Add reminder
             </button>
           </div>
-          <div className="space-y-2.5">
-            {reminders.length === 0 ? (
-              <EmptyState
-                illustration="planner"
-                title="No reminders yet"
-                description="Create a preventive checkup or user-entered reminder to keep routine care organized."
-                action={<button onClick={openNewReminder} className="hn-btn-primary text-xs py-2"><Plus className="h-4 w-4" /> Add Reminder</button>}
-              />
-            ) : (
-              reminders.map((r) => (
-                <div key={r.id} className={`hn-card-hover p-4 flex items-start justify-between gap-3 ${r.completed ? 'opacity-65' : ''}`}>
+          {reminders.length === 0 ? (
+            <p className="py-10 text-center text-sm text-ink-muted border-b border-line">No reminders yet.</p>
+          ) : (
+            <div className="divide-y divide-line border-y border-line">
+              {reminders.map((r) => (
+                <div key={r.id} className={`py-4 flex items-start justify-between gap-3 ${r.completed ? 'opacity-60' : ''}`}>
                   <div className="flex items-start gap-3">
-                    <button onClick={() => toggleReminder(r)} className="mt-0.5 text-brand-600 hover:text-brand-800" aria-label="Toggle completed">
-                      {r.completed ? <CheckCircle2 className="h-5 w-5 text-emerald-600" /> : <Circle className="h-5 w-5 text-slate-400" />}
+                    <button onClick={() => toggleReminder(r)} className="mt-0.5 text-brand-700 hover:text-brand-900" aria-label="Toggle completed">
+                      {r.completed ? <CheckCircle2 className="h-5 w-5 text-brand-700" /> : <Circle className="h-5 w-5 text-ink-muted" />}
                     </button>
                     <div>
-                      <p className={`text-sm font-bold ${r.completed ? 'line-through text-slate-500' : 'text-slate-900'}`}>{r.title}</p>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className={`text-sm font-medium ${r.completed ? 'line-through text-ink-muted' : 'text-ink'}`}>{r.title}</p>
+                      <p className="text-xs text-ink-muted mt-0.5">
                         {REMINDER_TYPE_LABELS[r.reminderType] || r.reminderType} · {r.frequency}
                         {r.dueDate ? ` · Due ${formatDate(r.dueDate)}` : ''}
                       </p>
-                      {r.details && <p className="text-xs text-slate-600 mt-1">{r.details}</p>}
+                      {r.details && <p className="text-xs text-ink-secondary mt-1">{r.details}</p>}
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <button onClick={() => openEditReminder(r)} className="p-2 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-brand-50" aria-label="Edit reminder">
+                    <button onClick={() => openEditReminder(r)} className="p-1.5 rounded text-ink-muted hover:text-brand-700 hover:bg-brand-50" aria-label="Edit reminder">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => deleteReminder(r.id)} className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete reminder">
+                    <button onClick={() => deleteReminder(r.id)} className="p-1.5 rounded text-ink-muted hover:text-rose-700 hover:bg-rose-50" aria-label="Delete reminder">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -410,49 +391,42 @@ export default function PlannerPage() {
       {tab === 'notes' && (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <button onClick={openNewNote} className="hn-btn-primary text-xs py-2">
-              <Plus className="h-4 w-4" /> Add Note
+            <button onClick={openNewNote} className="hn-btn-primary text-xs py-1.5">
+              <Plus className="h-3.5 w-3.5" /> Add note
             </button>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {notes.length === 0 ? (
-              <div className="md:col-span-2">
-                <EmptyState
-                  illustration="reports"
-                  title="No personal health notes yet"
-                  description="Save questions to discuss with your doctor or track visit follow-ups privately."
-                  action={<button onClick={openNewNote} className="hn-btn-primary text-xs py-2"><Plus className="h-4 w-4" /> Add Note</button>}
-                />
-              </div>
-            ) : (
-              notes.map((n) => (
-                <div key={n.id} className="hn-card-hover p-5 space-y-2">
+          {notes.length === 0 ? (
+            <p className="py-10 text-center text-sm text-ink-muted border-b border-line">No personal health notes yet.</p>
+          ) : (
+            <div className="divide-y divide-line border-y border-line">
+              {notes.map((n) => (
+                <div key={n.id} className="py-4 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">{n.category.replace('_', ' ')}</span>
-                      <h3 className="text-sm font-bold text-slate-900 mt-1">{n.title}</h3>
+                      <span className="text-[11px] font-medium text-brand-700">{n.category.replace('_', ' ')}</span>
+                      <h3 className="text-sm font-semibold text-ink">{n.title}</h3>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
-                      <button onClick={() => openEditNote(n)} className="p-1.5 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-brand-50" aria-label="Edit note">
+                      <button onClick={() => openEditNote(n)} className="p-1.5 rounded text-ink-muted hover:text-brand-700 hover:bg-brand-50" aria-label="Edit note">
                         <Pencil className="h-4 w-4" />
                       </button>
-                      <button onClick={() => deleteNote(n.id)} className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete note">
+                      <button onClick={() => deleteNote(n.id)} className="p-1.5 rounded text-ink-muted hover:text-rose-700 hover:bg-rose-50" aria-label="Delete note">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-600 whitespace-pre-wrap leading-relaxed">{n.content}</p>
-                  <p className="text-[11px] text-slate-400 pt-1">{formatDate(n.noteDate)}</p>
+                  <p className="text-xs text-ink-secondary whitespace-pre-wrap leading-relaxed max-w-3xl">{n.content}</p>
+                  <p className="text-[11px] text-ink-muted">{formatDate(n.noteDate)}</p>
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       {/* Health Profile Tab */}
       {tab === 'profile' && (
-        <form onSubmit={saveProfile} className="hn-card p-6 grid gap-4 sm:grid-cols-2">
+        <form onSubmit={saveProfile} className="max-w-2xl grid gap-4 sm:grid-cols-2">
           <div>
             <label className="hn-label">Age</label>
             <input type="number" min="0" max="130" className="hn-input" value={profile.age ?? ''}

@@ -4,7 +4,6 @@ import { Building2, Clock, Languages, Search, Stethoscope } from 'lucide-react';
 import api, { getApiError } from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import {
-  DisclaimerBanner,
   EmptyState,
   LoadingState,
   Modal,
@@ -61,25 +60,21 @@ export default function DoctorDiscoveryPage() {
   }, [searchParams.toString()]);
 
   return (
-    <div className="space-y-5 fade-in">
+    <div className="space-y-6 fade-in">
       <PageHeader
-        eyebrow="Provider Directory"
-        title="Doctor Discovery"
-        subtitle="Search sample physician profiles by specialty, hospital category, or spoken language."
+        title="Doctors"
+        subtitle="Browse physician profiles by specialty, hospital type, or spoken language."
+        note="Initial profiles are sample demonstration records with no fabricated credentials, ratings, or phone numbers."
       />
-
-      <DisclaimerBanner variant="info" title="Sample Doctor Profile Notice">
-        All initial profiles are labeled <code>SAMPLE_DEMO</code> and represent placeholder profiles—no real doctor credentials, ratings, or contact numbers are invented.
-      </DisclaimerBanner>
 
       <form
         onSubmit={(e) => { e.preventDefault(); search(); }}
-        className="hn-card p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end"
+        className="pb-5 border-b border-line grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end"
       >
         <div className="lg:col-span-2">
-          <label className="hn-label" htmlFor="doc-q">Search Name, Specialty, or Hospital</label>
+          <label className="hn-label" htmlFor="doc-q">Search name, specialty, or hospital</label>
           <div className="relative">
-            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
+            <Search className="h-4 w-4 text-ink-muted absolute left-3 top-2.5" />
             <input id="doc-q" className="hn-input pl-9" placeholder="e.g., Cardiology, Pediatrics..."
               value={query.q} onChange={(e) => setQuery({ ...query, q: e.target.value })} />
           </div>
@@ -87,26 +82,26 @@ export default function DoctorDiscoveryPage() {
         <div>
           <label className="hn-label" htmlFor="doc-spec">Specialty</label>
           <select id="doc-spec" className="hn-input" value={query.specialty} onChange={(e) => setQuery({ ...query, specialty: e.target.value })}>
-            <option value="">All Specialties</option>
+            <option value="">All specialties</option>
             {filtersMeta.doctorSpecialties.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
         <div>
-          <label className="hn-label" htmlFor="doc-type">Hospital Type</label>
+          <label className="hn-label" htmlFor="doc-type">Hospital type</label>
           <select id="doc-type" className="hn-input" value={query.hospitalType} onChange={(e) => setQuery({ ...query, hospitalType: e.target.value })}>
-            <option value="">All Types</option>
+            <option value="">All types</option>
             {Object.entries(HOSPITAL_TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
         <div>
           <label className="hn-label" htmlFor="doc-lang">Language</label>
           <select id="doc-lang" className="hn-input" value={query.language} onChange={(e) => setQuery({ ...query, language: e.target.value })}>
-            <option value="">Any Language</option>
+            <option value="">Any language</option>
             <option value="Hindi">Hindi</option>
             <option value="English">English</option>
           </select>
         </div>
-        <button type="submit" className="hn-btn-primary">Search Doctors</button>
+        <button type="submit" className="hn-btn-primary py-2 text-xs">Search doctors</button>
       </form>
 
       {loading ? (
@@ -114,42 +109,38 @@ export default function DoctorDiscoveryPage() {
       ) : doctors.length === 0 ? (
         <EmptyState icon={Stethoscope} title="No matching doctors found" description="Try broadening your search filters." />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="divide-y divide-line border-b border-line">
           {doctors.map((d) => (
-            <div key={d.id} className="hn-card-hover min-w-0 p-5 flex flex-col gap-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="h-10 w-10 rounded-xl bg-[#F0FDFA] border border-[#CCFBF1] text-[#0D9488] flex items-center justify-center shrink-0">
-                  <Stethoscope className="h-5 w-5" />
+            <div key={d.id} className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <h3 className="text-base font-semibold text-ink">{d.fullName}</h3>
+                  <span className="text-xs font-medium text-brand-700">{d.specialty}</span>
+                  <VerificationBadge status={d.verificationStatus} subtle />
                 </div>
-                <VerificationBadge status={d.verificationStatus} />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-sm font-bold text-[#0F172A] leading-snug">{d.fullName}</h3>
-                <p className="text-xs font-semibold text-[#0D9488] mt-0.5">{d.specialty}</p>
-              </div>
-
-              <div className="space-y-1.5 text-xs text-slate-600 flex-1">
-                <p>{d.qualifications || 'Qualifications not listed'}</p>
-                {d.hospitalName && (
-                  <p className="flex items-start gap-1.5"><Building2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-slate-400" /> {d.hospitalName}</p>
-                )}
-                {d.languagesSpoken && (
-                  <p className="flex items-center gap-1.5"><Languages className="h-3.5 w-3.5 shrink-0 text-slate-400" /> {d.languagesSpoken}</p>
-                )}
-                {d.availabilitySchedule && (
-                  <p className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" /> {d.availabilitySchedule}</p>
-                )}
+                <p className="text-xs text-ink-secondary">{d.qualifications || 'Qualifications not listed'}</p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+                  {d.hospitalName && (
+                    <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> {d.hospitalName}</span>
+                  )}
+                  {d.languagesSpoken && (
+                    <span className="inline-flex items-center gap-1"><Languages className="h-3.5 w-3.5" /> {d.languagesSpoken}</span>
+                  )}
+                  {d.availabilitySchedule && (
+                    <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {d.availabilitySchedule}</span>
+                  )}
+                </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <div className="text-xs">
-                  <span className="text-slate-500 block text-[11px]">Indicative Fee (Demo)</span>
-                  <span className="font-bold text-slate-900">
+              <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                <div className="sm:text-right text-xs">
+                  <span className="text-ink-muted block text-[11px]">Indicative fee</span>
+                  <span className="font-semibold text-ink tabular-nums">
                     {formatINR(d.consultationFeeMin)} – {formatINR(d.consultationFeeMax)}
                   </span>
                 </div>
                 <button onClick={() => setSelected(d)} className="hn-btn-secondary py-1.5 px-3 text-xs">
-                  View Profile
+                  View profile
                 </button>
               </div>
             </div>
@@ -160,32 +151,28 @@ export default function DoctorDiscoveryPage() {
       <Modal
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
-        title={selected?.fullName || 'Doctor Profile'}
+        title={selected?.fullName || 'Doctor profile'}
         subtitle={selected ? `${selected.specialty} · ${selected.hospitalName || 'Independent'}` : ''}
       >
         {selected && (
-          <div className="space-y-4 text-sm text-slate-700">
-            <div className="flex flex-wrap items-center gap-2">
-              <VerificationBadge status={selected.verificationStatus} />
+          <div className="space-y-4 text-sm text-ink-secondary">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <VerificationBadge status={selected.verificationStatus} subtle />
               {selected.hospitalType && (
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                  {HOSPITAL_TYPE_LABELS[selected.hospitalType]}
-                </span>
+                <span className="text-ink-secondary">{HOSPITAL_TYPE_LABELS[selected.hospitalType]}</span>
               )}
               {selected.experienceYears != null && (
-                <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-800">
-                  {selected.experienceYears} yrs (sample)
-                </span>
+                <span className="text-ink-muted">{selected.experienceYears} yrs (sample)</span>
               )}
             </div>
             <p className="leading-relaxed">{selected.bio}</p>
-            <dl className="grid gap-3 sm:grid-cols-2 rounded-xl bg-slate-50 p-4 text-xs">
-              <div><dt className="text-slate-500">Qualifications</dt><dd className="font-semibold text-slate-900 mt-0.5">{selected.qualifications || '—'}</dd></div>
-              <div><dt className="text-slate-500">Languages Spoken</dt><dd className="font-semibold text-slate-900 mt-0.5">{selected.languagesSpoken || '—'}</dd></div>
-              <div><dt className="text-slate-500">Schedule</dt><dd className="font-semibold text-slate-900 mt-0.5">{selected.availabilitySchedule || '—'}</dd></div>
-              <div><dt className="text-slate-500">Contact Info</dt><dd className="font-semibold text-slate-900 mt-0.5">{selected.contactInfo || 'Not available'}</dd></div>
-              <div><dt className="text-slate-500">Indicative Consultation Fee</dt><dd className="font-semibold text-slate-900 mt-0.5">{formatINR(selected.consultationFeeMin)} – {formatINR(selected.consultationFeeMax)}</dd></div>
-              <div><dt className="text-slate-500">Data Source</dt><dd className="font-semibold text-slate-900 mt-0.5">{selected.dataSource}</dd></div>
+            <dl className="grid gap-3 sm:grid-cols-2 border-t border-line pt-4 text-xs">
+              <div><dt className="text-ink-muted">Qualifications</dt><dd className="font-medium text-ink mt-0.5">{selected.qualifications || '—'}</dd></div>
+              <div><dt className="text-ink-muted">Languages spoken</dt><dd className="font-medium text-ink mt-0.5">{selected.languagesSpoken || '—'}</dd></div>
+              <div><dt className="text-ink-muted">Schedule</dt><dd className="font-medium text-ink mt-0.5">{selected.availabilitySchedule || '—'}</dd></div>
+              <div><dt className="text-ink-muted">Contact info</dt><dd className="font-medium text-ink mt-0.5">{selected.contactInfo || 'Not available'}</dd></div>
+              <div><dt className="text-ink-muted">Indicative consultation fee</dt><dd className="font-medium text-ink mt-0.5 tabular-nums">{formatINR(selected.consultationFeeMin)} – {formatINR(selected.consultationFeeMax)}</dd></div>
+              <div><dt className="text-ink-muted">Data source</dt><dd className="font-medium text-ink mt-0.5">{selected.dataSource}</dd></div>
             </dl>
           </div>
         )}

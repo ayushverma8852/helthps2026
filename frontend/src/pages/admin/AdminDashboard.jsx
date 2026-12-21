@@ -23,19 +23,18 @@ export default function AdminDashboard() {
   const hospitalTypeData = Object.entries(stats.hospitalsByType || {}).map(([k, v]) => ({
     label: HOSPITAL_TYPE_LABELS[k] || k,
     value: v,
-    color: 'bg-[#0D9488]',
+    color: 'bg-brand-700',
   }));
 
   const verificationData = Object.entries(stats.costRecordsByVerification || {}).map(([k, v]) => ({
     label: VERIFICATION_LABELS[k] || k,
     value: v,
-    color: k === 'VERIFIED' ? 'bg-[#0D9488]' : k === 'PENDING_REVIEW' ? 'bg-amber-500' : 'bg-[#0369A1]',
+    color: k === 'VERIFIED' ? 'bg-brand-700' : k === 'PENDING_REVIEW' ? 'bg-accent' : 'bg-brand-400',
   }));
 
   return (
     <div className="space-y-6 fade-in">
       <PageHeader
-        eyebrow="Administration"
         title="Admin Overview"
         subtitle="Platform statistics, data verification status, and recent operational activity."
       />
@@ -50,37 +49,37 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="hn-card p-5 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Hospitals by Category</h2>
+        <div className="hn-card p-6 space-y-4">
+          <h2 className="text-base font-semibold text-ink">Hospitals by Category</h2>
           <SimpleBarChart data={hospitalTypeData} />
         </div>
-        <div className="hn-card p-5 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Cost Records by Verification Status</h2>
+        <div className="hn-card p-6 space-y-4">
+          <h2 className="text-base font-semibold text-ink">Cost Records by Verification Status</h2>
           <SimpleBarChart data={verificationData} />
         </div>
       </div>
 
       <div className="hn-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100">
-          <h2 className="text-base font-bold text-slate-900">Recent Platform Activity</h2>
+        <div className="px-5 py-4 border-b border-line">
+          <h2 className="text-base font-semibold text-ink">Recent Platform Activity</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 border-b border-slate-100">
+            <thead className="bg-subtle/60 text-ink-muted border-b border-line">
               <tr>
-                <th className="px-5 py-2.5">Action</th>
-                <th className="px-3 py-2.5">Actor</th>
-                <th className="px-3 py-2.5">Description</th>
-                <th className="px-5 py-2.5">Timestamp</th>
+                <th className="px-5 py-2.5 font-medium">Action</th>
+                <th className="px-3 py-2.5 font-medium">Actor</th>
+                <th className="px-3 py-2.5 font-medium">Description</th>
+                <th className="px-5 py-2.5 font-medium">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {(stats.recentActivity || []).map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-2.5 font-semibold text-slate-800">{log.actionType}</td>
-                  <td className="px-3 py-2.5 text-slate-600">{log.actorEmail}</td>
-                  <td className="px-3 py-2.5 text-slate-700">{log.description}</td>
-                  <td className="px-5 py-2.5 text-slate-500 whitespace-nowrap">{formatDateTime(log.createdAt)}</td>
+                <tr key={log.id} className="hover:bg-subtle/40 transition">
+                  <td className="px-5 py-2.5 font-semibold text-brand-700">{log.actionType}</td>
+                  <td className="px-3 py-2.5 text-ink-secondary">{log.actorEmail}</td>
+                  <td className="px-3 py-2.5 text-ink-secondary">{log.description}</td>
+                  <td className="px-5 py-2.5 text-ink-muted whitespace-nowrap tabular-nums">{formatDateTime(log.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

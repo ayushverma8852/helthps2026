@@ -123,7 +123,7 @@ export default function SafeMarkdown({ content }) {
       }
       if (i < lines.length) i++;
       blocks.push(
-        <pre key={`b-${bKey++}`} className="overflow-x-auto rounded-xl bg-slate-900 text-slate-100 p-3 text-xs font-mono leading-relaxed">
+        <pre key={`b-${bKey++}`} className="overflow-x-auto rounded-md bg-brand-900 text-white p-3 text-xs font-mono leading-relaxed">
           <code>{codeLines.join('\n')}</code>
         </pre>
       );
@@ -132,7 +132,7 @@ export default function SafeMarkdown({ content }) {
 
     // Horizontal rule
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
-      blocks.push(<hr key={`b-${bKey++}`} className="border-slate-300/70 my-2" />);
+      blocks.push(<hr key={`b-${bKey++}`} className="border-line my-2" />);
       i++;
       continue;
     }
@@ -163,22 +163,22 @@ export default function SafeMarkdown({ content }) {
         i++;
       }
       blocks.push(
-        <div key={`b-${bKey++}`} className="overflow-x-auto rounded-xl border border-slate-300/70 bg-white/80 my-1">
+        <div key={`b-${bKey++}`} className="overflow-x-auto rounded-md border border-line bg-surface my-1">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-200/60 border-b border-slate-300/70">
+            <thead className="bg-subtle border-b border-line">
               <tr>
                 {headers.map((h, ci) => (
-                  <th key={ci} className="px-3 py-2 font-bold text-slate-800 whitespace-nowrap">
+                  <th key={ci} className="px-3 py-2 font-semibold text-ink whitespace-nowrap">
                     {renderInline(h, `th-${bKey}-${ci}`)}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/70">
+            <tbody className="divide-y divide-line">
               {rows.map((row, ri) => (
                 <tr key={ri}>
                   {headers.map((_, ci) => (
-                    <td key={ci} className="px-3 py-2 text-slate-700 align-top">
+                    <td key={ci} className="px-3 py-2 text-ink-secondary align-top">
                       {renderInline(row[ci] ?? '', `td-${bKey}-${ri}-${ci}`)}
                     </td>
                   ))}

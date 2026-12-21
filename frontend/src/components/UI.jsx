@@ -1,38 +1,14 @@
-import React, { useId } from 'react';
-import { AlertTriangle, CheckCircle2, Info, Loader2, ShieldAlert, X } from 'lucide-react';
+import React from 'react';
+import { AlertTriangle, Info, Loader2, ShieldAlert, X } from 'lucide-react';
 import { VERIFICATION_LABELS } from '../utils/format.js';
-import { EmptyStateIllustration } from './MedicalVisuals.jsx';
 
-export function BrandMark({ className = 'h-9 w-9' }) {
-  const uid = useId().replace(/:/g, '');
-  const mainGrad = `hn-logo-main-${uid}`;
-  const headGrad = `hn-logo-head-${uid}`;
-  const foldGrad = `hn-logo-fold-${uid}`;
+export function BrandMark({ className = 'h-7 w-7', inverted = false }) {
   return (
     <svg viewBox="0 0 64 60" className={className} fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={mainGrad} x1="8" y1="22" x2="56" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0D9488" />
-          <stop offset="52%" stopColor="#14B8A6" />
-          <stop offset="100%" stopColor="#0EA5E9" />
-        </linearGradient>
-        <linearGradient id={headGrad} x1="17" y1="8" x2="29" y2="18" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#22C55E" />
-          <stop offset="100%" stopColor="#0D9488" />
-        </linearGradient>
-        <linearGradient id={foldGrad} x1="10" y1="12" x2="14" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4ADE80" />
-          <stop offset="100%" stopColor="#0F766E" />
-        </linearGradient>
-      </defs>
-      <circle cx="22.8" cy="11.6" r="6.1" fill={`url(#${headGrad})`} />
-      <path
-        d="M12.6 10.6 C8.4 16.4, 8.2 23.6, 11.4 30.2 C10.4 22.8, 12.6 18.6, 15.6 15.2 Z"
-        fill={`url(#${foldGrad})`}
-      />
+      <circle cx="22.8" cy="11.6" r="5.8" fill="#FEC700" />
       <path
         d="M12.6 11.2 C12.4 21.8, 22.8 25.4, 30.4 18.6 C36.2 12.6, 42.4 8.8, 48.2 11.4 C57.2 15.4, 57.6 28.4, 48.2 38.2 L32 53.8 L16.2 39.2 C8.2 31.6, 7.2 21.2, 12.6 11.2"
-        stroke={`url(#${mainGrad})`}
+        stroke={inverted ? '#FFFFFF' : '#02462E'}
         strokeWidth="5.4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -41,213 +17,163 @@ export function BrandMark({ className = 'h-9 w-9' }) {
   );
 }
 
-export function BrandLogo({ compact = false, dark = false }) {
+export function BrandLogo({ compact = false, inverted = false }) {
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${dark ? 'bg-white p-0.5 shadow-sm' : 'bg-[#F0FDFA] border border-[#CCFBF1] p-0.5'}`}>
-        <BrandMark className="h-7 w-7" />
-      </div>
+    <span className="inline-flex items-center gap-2 select-none">
+      <BrandMark className="h-7 w-7 shrink-0" inverted={inverted} />
       {!compact && (
-        <div className="leading-tight">
-          <span className={`block text-[15px] font-bold tracking-tight ${dark ? 'text-white' : 'text-[#0B2336]'}`}>
-            HealthNavigator <span className={dark ? 'text-[#5EEAD4]' : 'text-[#0D9488]'}>AI</span>
-          </span>
-          <span className={`block text-[10px] font-medium ${dark ? 'text-slate-300' : 'text-[#64748B]'}`}>
-            Healthcare Navigation
-          </span>
-        </div>
+        <span className={`text-[15px] font-semibold tracking-tight ${inverted ? 'text-white' : 'text-brand-700'}`}>
+          AyuSetu
+        </span>
       )}
-    </div>
+    </span>
   );
 }
 
-export function VerificationBadge({ status }) {
+export function VerificationBadge({ status, subtle = false }) {
   const label = VERIFICATION_LABELS[status] || status || 'Sample Demo';
+  if (subtle || status === 'SAMPLE_DEMO' || !status) {
+    return (
+      <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[11px] font-medium text-ink-muted">
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${
+            status === 'VERIFIED' ? 'bg-brand-700' : status === 'PENDING_REVIEW' ? 'bg-accent' : 'bg-ink-muted/60'
+          }`}
+        />
+        {label}
+      </span>
+    );
+  }
   const styles = {
-    VERIFIED: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+    VERIFIED: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     PENDING_REVIEW: 'bg-amber-50 text-amber-800 border-amber-200',
-    SAMPLE_DEMO: 'bg-slate-50 text-[#475569] border-[#E2E8F0]',
-  }[status] || 'bg-slate-50 text-[#475569] border-[#E2E8F0]';
+  }[status] || 'bg-subtle text-ink-secondary border-line';
 
   return (
-    <span className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${styles}`}>
-      {status === 'VERIFIED' ? <CheckCircle2 className="h-3 w-3" /> : <Info className="h-3 w-3" />}
+    <span className={`inline-flex shrink-0 whitespace-nowrap items-center rounded border px-2 py-0.5 text-[11px] font-medium ${styles}`}>
       {label}
     </span>
+  );
+}
+
+export function InlineNotice({ children, className = '' }) {
+  return (
+    <p className={`text-xs text-ink-muted leading-relaxed flex items-start gap-1.5 ${className}`} role="note">
+      <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-ink-muted" />
+      <span>{children}</span>
+    </p>
   );
 }
 
 export function DisclaimerBanner({ variant = 'info', title, children, className = '' }) {
   const config = {
     info: {
-      wrap: 'bg-[#F0FDFA] border-[#CCFBF1] text-[#115E59]',
+      wrap: 'bg-subtle border-line text-ink-secondary',
       icon: Info,
-      iconColor: 'text-[#0D9488]',
+      iconColor: 'text-brand-600',
     },
     warning: {
-      wrap: 'bg-amber-50/90 border-amber-200/90 text-amber-950',
+      wrap: 'bg-amber-50/80 border-amber-200 text-amber-950',
       icon: AlertTriangle,
-      iconColor: 'text-amber-600',
+      iconColor: 'text-amber-700',
     },
     emergency: {
-      wrap: 'bg-[#FEF2F2] border-red-200 text-red-950',
+      wrap: 'bg-rose-50 border-rose-200 text-rose-950',
       icon: ShieldAlert,
-      iconColor: 'text-[#DC2626]',
+      iconColor: 'text-rose-700',
     },
   }[variant] || {
-    wrap: 'bg-white border-[#E2E8F0] text-[#334155]',
+    wrap: 'bg-subtle border-line text-ink-secondary',
     icon: Info,
-    iconColor: 'text-[#64748B]',
+    iconColor: 'text-ink-muted',
   };
 
   const Icon = config.icon;
   return (
-    <div className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${config.wrap} ${className}`} role={variant === 'emergency' ? 'alert' : 'note'}>
+    <div
+      className={`flex items-start gap-3 rounded-md border px-3.5 py-2.5 text-sm ${config.wrap} ${className}`}
+      role={variant === 'emergency' ? 'alert' : 'note'}
+    >
       <Icon className={`h-4 w-4 shrink-0 mt-0.5 ${config.iconColor}`} />
       <div className="leading-relaxed">
         {title && <p className="font-semibold text-[13px] mb-0.5">{title}</p>}
-        <div className="text-[12.5px] opacity-95">{children}</div>
+        <div className="text-[13px]">{children}</div>
       </div>
     </div>
   );
 }
 
-export function PageHeader({ title, subtitle, eyebrow, actions }) {
+export function PageHeader({ title, subtitle, actions, note }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="pb-5 border-b border-line flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="space-y-1">
-        {eyebrow && <p className="hn-eyebrow">{eyebrow}</p>}
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">{title}</h1>
-        {subtitle && <p className="text-sm text-[#64748B] max-w-2xl">{subtitle}</p>}
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-ink leading-tight">{title}</h1>
+        {subtitle && <p className="text-sm text-ink-secondary max-w-2xl leading-relaxed">{subtitle}</p>}
+        {note && <p className="text-xs text-ink-muted pt-0.5 max-w-2xl leading-relaxed">{note}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
     </div>
   );
 }
 
-export function StatCard({ icon: Icon, label, value, hint, accent = 'brand', className = '' }) {
-  const accentMap = {
-    brand: {
-      box: 'bg-[#F0FDFA] text-[#0D9488] border border-[#CCFBF1]',
-      bar: 'bg-[#0D9488]',
-    },
-    blue: {
-      box: 'bg-[#F0F9FF] text-[#0369A1] border border-[#E0F2FE]',
-      bar: 'bg-[#0369A1]',
-    },
-    emerald: {
-      box: 'bg-[#ECFDF5] text-[#047857] border border-[#D1FAE5]',
-      bar: 'bg-[#059669]',
-    },
-    amber: {
-      box: 'bg-amber-50 text-amber-700 border border-amber-200/70',
-      bar: 'bg-amber-500',
-    },
-    slate: {
-      box: 'bg-slate-100 text-[#475569] border border-[#E2E8F0]',
-      bar: 'bg-[#0B2336]',
-    },
-    red: {
-      box: 'bg-[#FEF2F2] text-[#DC2626] border border-red-200/70',
-      bar: 'bg-[#DC2626]',
-    },
-  };
-  const chosen = accentMap[accent] || accentMap.brand;
+export function StatCard({ icon: Icon, label, value, hint }) {
   return (
-    <div className={`hn-card-hover group relative overflow-hidden p-5 flex items-start justify-between gap-3 ${className}`}>
-      <span className={`absolute inset-x-0 top-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${chosen.bar}`} aria-hidden="true" />
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-[#64748B]">{label}</p>
-        <p className="mt-2 text-2xl sm:text-[28px] font-bold tracking-tight text-[#0B2336] tabular-nums leading-none">{value}</p>
-        {hint && <p className="mt-2 text-xs text-[#64748B]">{hint}</p>}
+    <div className="hn-card p-5 flex items-start justify-between gap-3">
+      <div>
+        <p className="text-xs font-medium text-ink-muted">{label}</p>
+        <p className="mt-1.5 text-2xl font-semibold tracking-tight text-ink tabular-nums">{value}</p>
+        {hint && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
       </div>
-      {Icon && (
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${chosen.box}`}>
-          <Icon className="h-[18px] w-[18px]" />
-        </div>
-      )}
+      {Icon && <Icon className="h-4 w-4 shrink-0 text-ink-muted mt-1" />}
     </div>
   );
 }
 
-export function LoadingState({ message = 'Loading data...' }) {
+export function LoadingState({ message = 'Loading...' }) {
   return (
-    <div className="flex flex-col items-center justify-center py-14 text-[#64748B] gap-2.5">
-      <Loader2 className="h-6 w-6 animate-spin text-[#0D9488]" />
-      <span className="text-sm font-medium">{message}</span>
+    <div className="flex flex-col items-center justify-center py-16 text-ink-muted gap-2.5">
+      <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
+      <span className="text-sm">{message}</span>
     </div>
   );
 }
 
 export function PageSkeleton() {
   return (
-    <div className="w-full space-y-6" aria-busy="true" aria-label="Loading page">
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 flex items-center justify-between gap-6">
-        <div className="space-y-3 flex-1 max-w-xl">
-          <div className="h-5 w-44 rounded-full hn-shimmer" />
-          <div className="h-8 w-72 max-w-full rounded-lg hn-shimmer" />
-          <div className="h-4 w-96 max-w-full rounded-md hn-shimmer" />
-          <div className="flex gap-3 pt-1">
-            <div className="h-10 w-36 rounded-xl hn-shimmer" />
-            <div className="h-10 w-40 rounded-xl hn-shimmer" />
-          </div>
-        </div>
-        <div className="hidden lg:block h-36 w-64 rounded-2xl hn-shimmer shrink-0" />
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-6 animate-pulse" aria-busy="true" aria-label="Loading page">
+      <div className="space-y-2 pb-5 border-b border-line">
+        <div className="h-8 w-64 rounded bg-subtle" />
+        <div className="h-4 w-96 max-w-full rounded bg-subtle/70" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="hn-card p-5 flex items-start justify-between">
-            <div className="space-y-2.5 flex-1">
-              <div className="h-3 w-28 rounded hn-shimmer" />
-              <div className="h-7 w-14 rounded-md hn-shimmer" />
-              <div className="h-3 w-32 rounded hn-shimmer" />
-            </div>
-            <div className="h-10 w-10 rounded-xl hn-shimmer shrink-0" />
+          <div key={i} className="space-y-2 py-2">
+            <div className="h-3 w-20 rounded bg-subtle" />
+            <div className="h-7 w-12 rounded bg-subtle" />
           </div>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="hn-card p-6 space-y-4">
-            <div className="flex justify-between">
-              <div className="h-11 w-11 rounded-xl hn-shimmer" />
-              <div className="h-5 w-20 rounded-full hn-shimmer" />
-            </div>
-            <div className="h-5 w-44 rounded hn-shimmer" />
-            <div className="h-3 w-full rounded hn-shimmer" />
-            <div className="h-10 w-full rounded-xl hn-shimmer" />
-          </div>
-        ))}
-      </div>
+      <div className="h-32 w-full rounded-2xl bg-subtle/70" />
     </div>
   );
 }
 
 export function MapSkeleton() {
   return (
-    <div className="h-[420px] lg:h-[560px] rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] relative overflow-hidden flex flex-col items-center justify-center text-[#64748B] gap-2.5">
-      <div className="absolute inset-0 hn-grid-pattern opacity-60" aria-hidden="true" />
-      <div className="relative flex flex-col items-center gap-2 rounded-2xl bg-white/90 border border-[#E2E8F0] px-5 py-4 shadow-sm">
-        <Loader2 className="h-6 w-6 animate-spin text-[#0D9488]" />
-        <span className="text-xs font-semibold text-[#334155]">Loading interactive Bhopal map...</span>
-      </div>
+    <div className="h-[420px] lg:h-[520px] rounded-lg border border-line bg-subtle animate-pulse flex flex-col items-center justify-center text-ink-muted gap-2">
+      <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
+      <span className="text-xs">Loading Bhopal map...</span>
     </div>
   );
 }
 
-export function EmptyState({ icon: Icon, illustration, title, description, action }) {
+export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="hn-card flex flex-col items-center justify-center px-6 py-12 text-center bg-gradient-to-b from-white to-[#F8FAFC]/70">
-      {illustration ? (
-        <EmptyStateIllustration variant={illustration} />
-      ) : Icon ? (
-        <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0FDFA] border border-[#CCFBF1] text-[#0D9488] shadow-sm">
-          <Icon className="h-6 w-6" />
-        </div>
-      ) : null}
-      <h3 className="text-base font-bold text-[#0B2336]">{title}</h3>
-      {description && <p className="mt-1.5 text-sm text-[#64748B] max-w-md leading-relaxed">{description}</p>}
-      {action && <div className="mt-5">{action}</div>}
+    <div className="rounded-2xl border border-dashed border-line-strong bg-surface/60 flex flex-col items-center justify-center px-6 py-12 text-center">
+      {Icon && <Icon className="h-6 w-6 text-ink-muted mb-3" />}
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
+      {description && <p className="mt-1 text-sm text-ink-muted max-w-md">{description}</p>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
@@ -256,26 +182,24 @@ export function Modal({ open, onClose, title, subtitle, children, size = 'md' })
   if (!open) return null;
   const maxWidth = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size] || 'max-w-xl';
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B2336]/50 p-4 backdrop-blur-[3px]" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4" onClick={onClose}>
       <div
-        className={`w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-2xl bg-white border border-[#E2E8F0] hn-modal-in`}
-        style={{ boxShadow: '0 24px 60px -15px rgba(11, 35, 54, 0.3)' }}
+        className={`w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-2xl bg-surface shadow-pop border border-line/80 fade-in`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-start justify-between border-b border-[#E2E8F0] px-6 py-4">
+        <div className="flex items-start justify-between border-b border-line px-6 py-4">
           <div>
-            <h2 className="text-lg font-bold text-[#0B2336]">{title}</h2>
-            {subtitle && <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>}
+            <h2 className="font-serif text-xl font-medium text-ink">{title}</h2>
+            {subtitle && <p className="text-xs text-ink-muted mt-0.5">{subtitle}</p>}
           </div>
           <button
-            type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100 hover:text-[#0F172A] transition"
+            className="rounded-md p-1.5 text-ink-muted hover:bg-subtle hover:text-ink transition"
             aria-label="Close dialog"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>
@@ -284,20 +208,20 @@ export function Modal({ open, onClose, title, subtitle, children, size = 'md' })
   );
 }
 
-export function SimpleBarChart({ data, valueFormatter = (v) => v, color = 'bg-[#0D9488]' }) {
+export function SimpleBarChart({ data, valueFormatter = (v) => v, color = 'bg-brand-700' }) {
   const max = Math.max(...data.map((d) => Number(d.value) || 0), 1);
   return (
     <div className="space-y-3.5">
       {data.map((item) => {
-        const pct = Math.max(((Number(item.value) || 0) / max) * 100, item.value > 0 ? 5 : 0);
+        const pct = Math.max(((Number(item.value) || 0) / max) * 100, item.value > 0 ? 4 : 0);
         return (
-          <div key={item.label} className="space-y-1.5 group">
-            <div className="flex items-center justify-between text-xs font-medium">
-              <span className="text-[#334155] truncate pr-2 group-hover:text-[#0B2336] transition-colors">{item.label}</span>
-              <span className="text-[#0B2336] font-bold tabular-nums shrink-0">{valueFormatter(item.value)}</span>
+          <div key={item.label} className="space-y-1">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-ink-secondary truncate pr-2">{item.label}</span>
+              <span className="text-ink font-medium tabular-nums shrink-0">{valueFormatter(item.value)}</span>
             </div>
-            <div className="h-2.5 w-full rounded-full bg-slate-100 border border-[#E2E8F0]/70 overflow-hidden">
-              <div className={`h-full rounded-full transition-all duration-500 ease-out ${item.color || color}`} style={{ width: `${pct}%` }} />
+            <div className="h-2 w-full rounded-sm bg-subtle overflow-hidden">
+              <div className={`h-full rounded-sm transition-all duration-300 ${item.color || color}`} style={{ width: `${pct}%` }} />
             </div>
           </div>
         );

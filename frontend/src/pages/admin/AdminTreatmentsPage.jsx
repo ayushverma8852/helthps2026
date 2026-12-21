@@ -66,25 +66,25 @@ export default function AdminTreatmentsPage() {
         <div className="hn-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500">
+              <thead className="bg-subtle/60 border-b border-line text-ink-muted">
                 <tr>
-                  <th className="px-5 py-3">Name</th>
-                  <th className="px-3 py-3">Category</th>
-                  <th className="px-3 py-3">Specialty</th>
-                  <th className="px-3 py-3">Typical Duration</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3 font-medium">Name</th>
+                  <th className="px-3 py-3 font-medium">Category</th>
+                  <th className="px-3 py-3 font-medium">Specialty</th>
+                  <th className="px-3 py-3 font-medium">Typical Duration</th>
+                  <th className="px-5 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {items.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-semibold text-slate-900">{t.name}</td>
-                    <td className="px-3 py-3 text-slate-600">{t.category}</td>
-                    <td className="px-3 py-3 text-slate-600">{t.specialty}</td>
-                    <td className="px-3 py-3 text-slate-600">{t.typicalDuration || '—'}</td>
+                  <tr key={t.id} className="hover:bg-subtle/40 transition">
+                    <td className="px-5 py-3 font-semibold text-ink">{t.name}</td>
+                    <td className="px-3 py-3 text-ink-secondary">{t.category}</td>
+                    <td className="px-3 py-3 text-ink-secondary">{t.specialty}</td>
+                    <td className="px-3 py-3 text-ink-secondary">{t.typicalDuration || '—'}</td>
                     <td className="px-5 py-3 text-right whitespace-nowrap">
-                      <button onClick={() => { setEditingId(t.id); setForm(t); setModalOpen(true); }} className="p-1.5 text-slate-500 hover:text-brand-700"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => handleDelete(t.id)} className="p-1.5 text-slate-500 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => { setEditingId(t.id); setForm(t); setModalOpen(true); }} className="p-1.5 text-ink-muted hover:text-brand-700"><Pencil className="h-4 w-4" /></button>
+                      <button onClick={() => handleDelete(t.id)} className="p-1.5 text-ink-muted hover:text-rose-700"><Trash2 className="h-4 w-4" /></button>
                     </td>
                   </tr>
                 ))}

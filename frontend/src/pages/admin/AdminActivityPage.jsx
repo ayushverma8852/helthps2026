@@ -43,26 +43,26 @@ export default function AdminActivityPage() {
         <div className="hn-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500">
+              <thead className="bg-subtle/60 border-b border-line text-ink-muted">
                 <tr>
-                  <th className="px-4 py-2.5">Action</th>
-                  <th className="px-3 py-2.5">Actor</th>
-                  <th className="px-3 py-2.5">Entity</th>
-                  <th className="px-3 py-2.5">Description</th>
-                  <th className="px-4 py-2.5 text-right whitespace-nowrap">Timestamp</th>
+                  <th className="px-5 py-3 font-medium">Action</th>
+                  <th className="px-3 py-3 font-medium">Actor</th>
+                  <th className="px-3 py-3 font-medium">Entity</th>
+                  <th className="px-3 py-3 font-medium">Description</th>
+                  <th className="px-5 py-3 font-medium">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {logs.length === 0 ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">No activity logs found.</td></tr>
+                  <tr><td colSpan={5} className="px-5 py-8 text-center text-ink-muted">No activity logs found.</td></tr>
                 ) : (
                   logs.map((l) => (
-                    <tr key={l.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-2.5 font-semibold text-brand-800 whitespace-nowrap">{l.actionType}</td>
-                      <td className="px-3 py-2.5 text-slate-600 max-w-[190px] truncate">{l.actorEmail || 'system'}</td>
-                      <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap">{l.entityType || '—'}{l.entityId ? ` #${l.entityId}` : ''}</td>
-                      <td className="px-3 py-2.5 text-slate-700 max-w-[280px] truncate" title={l.description}>{l.description}</td>
-                      <td className="px-4 py-2.5 text-slate-500 text-right whitespace-nowrap tabular-nums">{formatDateTime(l.createdAt)}</td>
+                    <tr key={l.id} className="hover:bg-subtle/40 transition">
+                      <td className="px-5 py-3 font-semibold text-brand-700">{l.actionType}</td>
+                      <td className="px-3 py-3 text-ink-secondary">{l.actorEmail || 'system'}</td>
+                      <td className="px-3 py-3 text-ink-muted">{l.entityType || '—'}{l.entityId ? ` #${l.entityId}` : ''}</td>
+                      <td className="px-3 py-3 text-ink-secondary">{l.description}</td>
+                      <td className="px-5 py-3 text-ink-muted whitespace-nowrap tabular-nums">{formatDateTime(l.createdAt)}</td>
                     </tr>
                   ))
                 )}
