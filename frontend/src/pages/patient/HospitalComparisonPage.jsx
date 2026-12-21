@@ -115,8 +115,9 @@ export default function HospitalComparisonPage() {
   return (
     <div className="space-y-5 fade-in">
       <PageHeader
+        eyebrow="Side-by-Side Matrix"
         title="Hospital Comparison"
-        subtitle="Compare up to 4 facilities side by side using only recorded database facts—no fake ratings or rankings."
+        subtitle="Compare up to 4 facilities using recorded database facts — no fake ratings, rankings, or unsupported recommendations."
         actions={
           compared.length > 0 && (
             <button onClick={clearAll} className="hn-btn-secondary text-xs py-2">
@@ -125,6 +126,25 @@ export default function HospitalComparisonPage() {
           )
         }
       />
+
+      {compared.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-[#64748B]">Selected ({compared.length}/4):</span>
+          {compared.map((h) => (
+            <span key={h.id} className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E2E8F0] pl-3 pr-1.5 py-1 text-xs font-medium text-[#0F172A] shadow-card">
+              <span className="truncate max-w-[200px]">{h.name}</span>
+              <button
+                type="button"
+                onClick={() => removeHospital(h.id)}
+                className="p-0.5 rounded-full text-[#94A3B8] hover:text-[#DC2626] hover:bg-red-50"
+                aria-label={`Remove ${h.name}`}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
 
       <DisclaimerBanner variant="warning" title="Objective Comparison Notice">
         Treatment costs shown are <strong>indicative category-based estimates, not guaranteed hospital quotations</strong>. HealthNavigator AI does not generate fake ratings or unsupported rankings.
@@ -165,7 +185,7 @@ export default function HospitalComparisonPage() {
 
       {compared.length === 0 ? (
         <EmptyState
-          icon={GitCompareArrows}
+          illustration="compare"
           title="No hospitals selected for comparison"
           description="Use the dropdown above or click 'Compare' on any hospital card in Bhopal Hospital Discovery."
           action={<Link to="/hospitals" className="hn-btn-primary">Browse Hospitals</Link>}
@@ -193,10 +213,10 @@ export default function HospitalComparisonPage() {
                 {rows.map((row) => {
                   const diff = highlightDiff && hasDifference(row);
                   return (
-                    <tr key={row.label} className={diff ? 'bg-amber-50/45' : 'bg-white'}>
-                      <td className="px-5 py-3.5 font-semibold text-slate-700 align-top">
+                    <tr key={row.label} className={diff ? 'bg-[#F0FDFA]/65' : 'bg-white'}>
+                      <td className="px-5 py-3.5 font-semibold text-[#334155] align-top">
                         {row.label}
-                        {diff && <span className="block text-[10px] font-bold text-amber-700 mt-0.5">Differs</span>}
+                        {diff && <span className="block text-[10px] font-bold text-[#0F766E] mt-0.5">Differs</span>}
                       </td>
                       {compared.map((h) => (
                         <td key={h.id} className="px-4 py-3.5 text-slate-700 border-l border-slate-100 align-top leading-relaxed">

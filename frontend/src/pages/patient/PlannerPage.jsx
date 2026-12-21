@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Bell, CalendarCheck, CheckCircle2, Circle, NotebookPen, Pencil, Plus, Trash2, User } from 'lucide-react';
 import api, { getApiError } from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { DisclaimerBanner, LoadingState, Modal, PageHeader } from '../../components/UI.jsx';
+import { DisclaimerBanner, EmptyState, LoadingState, Modal, PageHeader } from '../../components/UI.jsx';
 import { formatDate, REMINDER_TYPE_LABELS } from '../../utils/format.js';
 
 export default function PlannerPage() {
@@ -264,17 +264,18 @@ export default function PlannerPage() {
   return (
     <div className="space-y-5 fade-in">
       <PageHeader
+        eyebrow="My Health"
         title="Personalized Healthcare Planner"
-        subtitle="Organize your visits, preventive-care checkups, user-entered reminders, and private notes in one place."
+        subtitle="Organize your visits, preventive checkups, user-entered reminders, and private notes in one calm workspace."
       />
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-3">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              tab === id ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+              tab === id ? 'bg-[#0D9488] text-white shadow-sm' : 'bg-white border border-[#E2E8F0] text-[#334155] hover:bg-slate-50'
             }`}
           >
             <Icon className="h-4 w-4" /> {label}
@@ -301,21 +302,36 @@ export default function PlannerPage() {
 
           <div className="grid gap-3">
             {filteredAppts.length === 0 ? (
-              <div className="hn-card p-8 text-center text-sm text-slate-500">No appointments in this view.</div>
+              <EmptyState
+                illustration="planner"
+                title="No appointments in this view"
+                description="Add a visit or switch the filter to view past or completed appointments."
+                action={<button onClick={openNewAppointment} className="hn-btn-primary text-xs py-2"><Plus className="h-4 w-4" /> Add Appointment</button>}
+              />
             ) : (
-              filteredAppts.map((a) => (
-                <div key={a.id} className="hn-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-bold text-slate-900">{a.title}</h3>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        a.status === 'COMPLETED' ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-50 text-brand-700'
-                      }`}>{a.status}</span>
+              [...filteredAppts].sort((a, b) => (a.appointmentDate || '').localeCompare(b.appointmentDate || '')).map((a) => (
+                <div key={a.id} className="hn-card-hover p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="hidden sm:flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] shrink-0">
+                      <span className="text-[10px] font-bold uppercase leading-none">
+                        {a.appointmentDate ? new Date(`${a.appointmentDate}T00:00:00`).toLocaleDateString('en-IN', { month: 'short' }) : '—'}
+                      </span>
+                      <span className="text-lg font-extrabold leading-tight tabular-nums">
+                        {a.appointmentDate ? new Date(`${a.appointmentDate}T00:00:00`).getDate() : ''}
+                      </span>
                     </div>
-                    <p className="text-xs text-slate-600">
-                      {a.providerName || 'Provider not specified'} {a.specialty ? `· ${a.specialty}` : ''} {a.location ? `· ${a.location}` : ''}
-                    </p>
-                    {a.notes && <p className="text-xs text-slate-500">{a.notes}</p>}
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-bold text-[#0F172A]">{a.title}</h3>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          a.status === 'COMPLETED' ? 'bg-[#ECFDF5] text-[#047857]' : a.status === 'CANCELLED' ? 'bg-slate-100 text-[#64748B]' : 'bg-[#F0FDFA] text-[#0F766E]'
+                        }`}>{a.status}</span>
+                      </div>
+                      <p className="text-xs text-[#475569]">
+                        {a.providerName || 'Provider not specified'} {a.specialty ? `· ${a.specialty}` : ''} {a.location ? `· ${a.location}` : ''}
+                      </p>
+                      {a.notes && <p className="text-xs text-[#64748B]">{a.notes}</p>}
+                    </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
@@ -353,10 +369,15 @@ export default function PlannerPage() {
           </div>
           <div className="space-y-2.5">
             {reminders.length === 0 ? (
-              <div className="hn-card p-8 text-center text-sm text-slate-500">No reminders yet.</div>
+              <EmptyState
+                illustration="planner"
+                title="No reminders yet"
+                description="Create a preventive checkup or user-entered reminder to keep routine care organized."
+                action={<button onClick={openNewReminder} className="hn-btn-primary text-xs py-2"><Plus className="h-4 w-4" /> Add Reminder</button>}
+              />
             ) : (
               reminders.map((r) => (
-                <div key={r.id} className={`hn-card p-4 flex items-start justify-between gap-3 ${r.completed ? 'opacity-65' : ''}`}>
+                <div key={r.id} className={`hn-card-hover p-4 flex items-start justify-between gap-3 ${r.completed ? 'opacity-65' : ''}`}>
                   <div className="flex items-start gap-3">
                     <button onClick={() => toggleReminder(r)} className="mt-0.5 text-brand-600 hover:text-brand-800" aria-label="Toggle completed">
                       {r.completed ? <CheckCircle2 className="h-5 w-5 text-emerald-600" /> : <Circle className="h-5 w-5 text-slate-400" />}
@@ -395,10 +416,17 @@ export default function PlannerPage() {
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {notes.length === 0 ? (
-              <div className="md:col-span-2 hn-card p-8 text-center text-sm text-slate-500">No personal health notes yet.</div>
+              <div className="md:col-span-2">
+                <EmptyState
+                  illustration="reports"
+                  title="No personal health notes yet"
+                  description="Save questions to discuss with your doctor or track visit follow-ups privately."
+                  action={<button onClick={openNewNote} className="hn-btn-primary text-xs py-2"><Plus className="h-4 w-4" /> Add Note</button>}
+                />
+              </div>
             ) : (
               notes.map((n) => (
-                <div key={n.id} className="hn-card p-5 space-y-2">
+                <div key={n.id} className="hn-card-hover p-5 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">{n.category.replace('_', ' ')}</span>

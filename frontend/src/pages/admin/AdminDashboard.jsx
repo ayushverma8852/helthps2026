@@ -23,18 +23,19 @@ export default function AdminDashboard() {
   const hospitalTypeData = Object.entries(stats.hospitalsByType || {}).map(([k, v]) => ({
     label: HOSPITAL_TYPE_LABELS[k] || k,
     value: v,
-    color: 'bg-brand-600',
+    color: 'bg-[#0D9488]',
   }));
 
   const verificationData = Object.entries(stats.costRecordsByVerification || {}).map(([k, v]) => ({
     label: VERIFICATION_LABELS[k] || k,
     value: v,
-    color: k === 'VERIFIED' ? 'bg-emerald-600' : k === 'PENDING_REVIEW' ? 'bg-amber-500' : 'bg-sky-600',
+    color: k === 'VERIFIED' ? 'bg-[#0D9488]' : k === 'PENDING_REVIEW' ? 'bg-amber-500' : 'bg-[#0369A1]',
   }));
 
   return (
     <div className="space-y-6 fade-in">
       <PageHeader
+        eyebrow="Administration"
         title="Admin Overview"
         subtitle="Platform statistics, data verification status, and recent operational activity."
       />

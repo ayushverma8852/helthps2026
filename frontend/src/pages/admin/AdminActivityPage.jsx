@@ -45,24 +45,24 @@ export default function AdminActivityPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500">
                 <tr>
-                  <th className="px-5 py-3">Action</th>
-                  <th className="px-3 py-3">Actor</th>
-                  <th className="px-3 py-3">Entity</th>
-                  <th className="px-3 py-3">Description</th>
-                  <th className="px-5 py-3">Timestamp</th>
+                  <th className="px-4 py-2.5">Action</th>
+                  <th className="px-3 py-2.5">Actor</th>
+                  <th className="px-3 py-2.5">Entity</th>
+                  <th className="px-3 py-2.5">Description</th>
+                  <th className="px-4 py-2.5 text-right whitespace-nowrap">Timestamp</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {logs.length === 0 ? (
-                  <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-500">No activity logs found.</td></tr>
+                  <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">No activity logs found.</td></tr>
                 ) : (
                   logs.map((l) => (
                     <tr key={l.id} className="hover:bg-slate-50">
-                      <td className="px-5 py-3 font-semibold text-brand-800">{l.actionType}</td>
-                      <td className="px-3 py-3 text-slate-600">{l.actorEmail || 'system'}</td>
-                      <td className="px-3 py-3 text-slate-500">{l.entityType || '—'}{l.entityId ? ` #${l.entityId}` : ''}</td>
-                      <td className="px-3 py-3 text-slate-700">{l.description}</td>
-                      <td className="px-5 py-3 text-slate-500 whitespace-nowrap">{formatDateTime(l.createdAt)}</td>
+                      <td className="px-4 py-2.5 font-semibold text-brand-800 whitespace-nowrap">{l.actionType}</td>
+                      <td className="px-3 py-2.5 text-slate-600 max-w-[190px] truncate">{l.actorEmail || 'system'}</td>
+                      <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap">{l.entityType || '—'}{l.entityId ? ` #${l.entityId}` : ''}</td>
+                      <td className="px-3 py-2.5 text-slate-700 max-w-[280px] truncate" title={l.description}>{l.description}</td>
+                      <td className="px-4 py-2.5 text-slate-500 text-right whitespace-nowrap tabular-nums">{formatDateTime(l.createdAt)}</td>
                     </tr>
                   ))
                 )}

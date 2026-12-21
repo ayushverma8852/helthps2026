@@ -4,8 +4,9 @@ import { DisclaimerBanner, PageHeader } from '../../components/UI.jsx';
 
 export default function AboutPage() {
   return (
-    <div className="w-full px-4 py-10 sm:px-6 lg:px-10 fade-in space-y-8">
+    <div className="w-full px-4 py-10 sm:px-6 lg:px-8 xl:px-10 fade-in space-y-8">
       <PageHeader
+        eyebrow="Trust & Transparency"
         title="About HealthNavigator AI"
         subtitle="Making healthcare discovery, cost awareness, and personal health organization clearer, safer, and more transparent—starting in Bhopal, Madhya Pradesh."
       />

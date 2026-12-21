@@ -7,65 +7,67 @@ import {
   Calculator,
   CalendarCheck,
   CheckCircle2,
-  ChevronDown,
   FileText,
   GitCompareArrows,
+  Lock,
   MapPin,
+  PhoneCall,
   ShieldCheck,
   Stethoscope,
 } from 'lucide-react';
 import api from '../../api/client.js';
 import { DisclaimerBanner } from '../../components/UI.jsx';
+import { LandingProductPreview } from '../../components/MedicalVisuals.jsx';
 
-const modules = [
-  { icon: Bot, title: 'AI Healthcare Assistant', desc: 'Hindi & English guidance powered by Groq API for general health questions, medical term explanations, and specialty navigation.', to: '/assistant', color: 'bg-brand-50 text-brand-700' },
-  { icon: Calculator, title: 'Medical Cost Estimator', desc: 'Transparent indicative INR ranges across government, charitable trust, and private facilities with itemized breakdowns.', to: '/cost-estimator', color: 'bg-clinical-50 text-clinical-600' },
-  { icon: Building2, title: 'Hospital & Doctor Discovery', desc: 'Search Bhopal healthcare providers by specialty, type, and neighborhood on an interactive OpenStreetMap directory.', to: '/hospitals', color: 'bg-emerald-50 text-emerald-700' },
-  { icon: GitCompareArrows, title: 'Hospital Comparison', desc: 'Compare up to four facilities side by side across specialties, facilities, indicative costs, and verification status.', to: '/compare', color: 'bg-sky-50 text-sky-700' },
-  { icon: CalendarCheck, title: 'Personalized Health Planner', desc: 'Organize appointments, preventive checkups, personal health notes, and user-entered reminders securely.', to: '/planner', color: 'bg-teal-50 text-teal-700' },
-  { icon: FileText, title: 'Medical Report Summarizer', desc: 'Upload images or PDFs for Tesseract OCR extraction and plain-language summaries that preserve original lab values.', to: '/reports', color: 'bg-indigo-50 text-indigo-700' },
-  { icon: ShieldCheck, title: 'Admin Transparency Console', desc: 'Role-protected dashboard for managing hospitals, doctors, treatments, cost records, and verification statuses.', to: '/admin/login', color: 'bg-slate-100 text-slate-700' },
+const flagshipInnovations = [
+  {
+    icon: Bot,
+    badge: 'Bilingual EN / HI',
+    badgeTone: 'bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1]',
+    iconTone: 'bg-[#F0FDFA] text-[#0D9488] border-[#CCFBF1]',
+    title: 'AI Healthcare Assistant',
+    desc: 'Ask general health questions, decode medical terminology, and discover relevant specialties — backed by emergency escalation (108 / 112) and strict non-diagnosis guardrails.',
+    to: '/assistant',
+    previewType: 'chat',
+  },
+  {
+    icon: Calculator,
+    badge: 'Transparent INR',
+    badgeTone: 'bg-[#F0F9FF] text-[#0369A1] border-[#E0F2FE]',
+    iconTone: 'bg-[#F0F9FF] text-[#0369A1] border-[#E0F2FE]',
+    title: 'Medical Cost Estimator',
+    desc: 'Compare indicative cost ranges across government, charitable trust, and private facilities with itemized expense categories and explicit source metadata.',
+    to: '/cost-estimator',
+    previewType: 'cost',
+  },
+  {
+    icon: FileText,
+    badge: 'OCR + AI Summary',
+    badgeTone: 'bg-[#ECFDF5] text-[#047857] border-[#D1FAE5]',
+    iconTone: 'bg-[#ECFDF5] text-[#047857] border-[#D1FAE5]',
+    title: 'AI Medical Report Summarizer',
+    desc: 'Upload medical images or PDFs for Tesseract OCR extraction, preserved scientific units (10^3/uL, 10^6/uL), and calm plain-language explanations.',
+    to: '/reports',
+    previewType: 'ocr',
+  },
+];
+
+const sixCoreFeatures = [
+  { icon: Bot, title: 'AI Healthcare Assistant', desc: 'Hindi & English educational Q&A with saved chat history and safety notices.', to: '/assistant' },
+  { icon: Calculator, title: 'Medical Cost Estimator', desc: 'Indicative min, avg, and max INR estimates with itemized breakdowns.', to: '/cost-estimator' },
+  { icon: Building2, title: 'Hospital & Doctor Discovery', desc: 'Search Bhopal facilities and doctors by specialty, type, and language on Leaflet maps.', to: '/hospitals' },
+  { icon: GitCompareArrows, title: 'Hospital Comparison', desc: 'Compare up to four facilities side by side with difference highlights and zero fake ratings.', to: '/compare' },
+  { icon: FileText, title: 'AI Report Summarizer', desc: 'Private document storage, OCR review, terminology cards, and permanent delete.', to: '/reports' },
+  { icon: CalendarCheck, title: 'Personalized Health Planner', desc: 'Appointments, user-entered reminders, personal health profile, and notes.', to: '/planner' },
 ];
 
 const howItWorks = [
-  {
-    step: '01',
-    title: 'Discover & Filter Care',
-    desc: 'Search Bhopal hospitals, clinics, and doctors by specialty, type, area, and spoken language on the interactive OpenStreetMap directory.',
-  },
-  {
-    step: '02',
-    title: 'Understand Costs & Reports',
-    desc: 'Compare indicative INR treatment breakdowns side by side and summarize uploaded lab reports while preserving exact numeric units.',
-  },
-  {
-    step: '03',
-    title: 'Ask, Plan & Act Safely',
-    desc: 'Get bilingual (EN/HI) educational guidance with emergency escalation (108 / 112) and track appointments, reminders, and notes privately.',
-  },
-];
-
-const faqs = [
-  {
-    q: 'Are the hospital listings and cost ranges official quotations?',
-    a: 'No. Initial Bhopal records are clearly labeled SAMPLE_DEMO for transparency and demonstration. Cost breakdowns are indicative INR estimates — always request an official written quotation directly from your hospital.',
-  },
-  {
-    q: 'Does the AI assistant diagnose conditions or prescribe medicines?',
-    a: 'Never. The bilingual English/Hindi assistant provides general healthcare education, explains medical terms, suggests specialties, and flags emergency warning signs (calling 108 / 112 in India). Always consult a qualified doctor.',
-  },
-  {
-    q: 'How are uploaded medical reports protected?',
-    a: 'Uploaded images and PDFs are signature-validated (magic bytes), stored privately outside public web roots, auto-purged after the retention period, and permanently deletable anytime from your account.',
-  },
-  {
-    q: 'Is HealthNavigator AI free to use?',
-    a: 'Yes. Browsing hospitals, doctors, cost estimates, and side-by-side comparison works without login. Creating a free account unlocks saved AI chat history, personal healthcare planning, and report summarization.',
-  },
+  { num: '01', title: 'Discover & Explore', desc: 'Search hospitals, doctors, and specialties in Bhopal or ask the bilingual assistant which specialist to consult.' },
+  { num: '02', title: 'Estimate & Understand', desc: 'Inspect indicative INR treatment breakdowns and upload synthetic or personal reports to simplify medical terminology.' },
+  { num: '03', title: 'Plan & Consult Safely', desc: 'Organize visits and reminders privately while carrying structured questions into your appointment with a licensed doctor.' },
 ];
 
 export default function LandingPage() {
-  const [openFaq, setOpenFaq] = useState(0);
   const [liveStats, setLiveStats] = useState({
     hospitals: null,
     doctors: null,
@@ -103,197 +105,223 @@ export default function LandingPage() {
 
   return (
     <div className="fade-in">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#131921] via-[#232f3e] to-[#0f3d3e] text-white border-b border-white/10">
-        <div className="w-full px-4 py-14 sm:px-6 lg:px-10 lg:py-20 grid gap-10 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#febd69]/40 bg-[#febd69]/15 px-3.5 py-1 text-xs font-bold text-[#febd69]">
-              <MapPin className="h-3.5 w-3.5" /> Initial Demo City: Bhopal, Madhya Pradesh
+      {/* Hero Section */}
+      <section className="relative overflow-hidden hn-mesh-hero border-b border-[#E2E8F0]">
+        <div className="pointer-events-none absolute inset-0 hn-grid-pattern" aria-hidden="true" />
+        <div className="relative w-full px-4 py-14 sm:px-6 lg:px-8 xl:px-10 lg:py-20 grid gap-10 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-6 space-y-6 hn-reveal">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#CCFBF1] bg-white/90 backdrop-blur px-3.5 py-1.5 text-xs font-semibold text-[#0F766E] shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-[#0D9488] hn-live-dot" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-[#0D9488]" /> Demonstration City: Bhopal, Madhya Pradesh
             </span>
-            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.12]">
-              Smart Healthcare. <br className="hidden sm:block" />
-              <span className="text-[#febd69]">Transparent Costs.</span> Better Decisions.
+            <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight text-[#0B2336] leading-[1.09]">
+              Healthcare Decisions{' '}
+              <span className="hn-gradient-text">Made Simpler.</span>
             </h1>
-            <p className="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
-              HealthNavigator AI brings together interactive hospital discovery, indicative treatment cost estimates,
-              bilingual AI healthcare education, personal health organization, and OCR-based report summaries in one transparent storefront hub.
+            <p className="text-base sm:text-[17px] text-[#475569] max-w-xl leading-relaxed">
+              Understand medical reports, estimate treatment expenses, discover healthcare providers and manage your health journey with intelligent AI-powered assistance.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link to="/register" className="hn-btn-primary px-6 py-3 text-sm">
-                Start Navigating Free <ArrowRight className="h-4 w-4" />
+                Get Started <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/hospitals" className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 px-6 py-3 text-sm font-semibold text-white transition">
-                Explore Bhopal Map
-              </Link>
-              <Link to="/cost-estimator" className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 px-6 py-3 text-sm font-semibold text-white transition">
-                Estimate Treatment Costs
+              <Link to="/hospitals" className="hn-btn-secondary px-6 py-3 text-sm">
+                Explore Healthcare
               </Link>
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs font-medium text-slate-200">
-              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" /> Hindi &amp; English Support</span>
-              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" /> Zero Fake Ratings or Quotes</span>
-              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" /> Privacy-First Report Storage</span>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-xs font-medium text-[#475569]">
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-[#0D9488]" /> English &amp; Hindi Support</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-[#0D9488]" /> Labeled Sample Data (No Fake Ratings)</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-[#0D9488]" /> Privacy-First Document Storage</span>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="bg-white text-slate-900 rounded-2xl p-6 sm:p-7 space-y-5 shadow-2xl border border-slate-200">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Platform Snapshot</p>
-                  <p className="text-lg font-bold text-slate-900">Bhopal Care Navigation</p>
-                </div>
-                <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-1 text-[11px] font-semibold text-sky-700">
-                  Sample Demo Data
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-                  <Building2 className="h-5 w-5 text-brand-600 mb-2" />
-                  <p className="text-xl font-bold text-slate-900">{liveStats.hospitals ?? '—'}</p>
-                  <p className="text-xs text-slate-600">Facilities Mapped</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-                  <Stethoscope className="h-5 w-5 text-clinical-600 mb-2" />
-                  <p className="text-xl font-bold text-slate-900">{liveStats.doctors ?? '—'}</p>
-                  <p className="text-xs text-slate-600">Doctor Profiles</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-                  <Calculator className="h-5 w-5 text-emerald-600 mb-2" />
-                  <p className="text-xl font-bold text-slate-900">{liveStats.treatments ?? '—'}</p>
-                  <p className="text-xs text-slate-600">Tracked Treatments</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
-                  <ShieldCheck className="h-5 w-5 text-slate-700 mb-2" />
-                  <p className="text-xl font-bold text-slate-900">7</p>
-                  <p className="text-xs text-slate-600">Integrated Modules</p>
-                </div>
-              </div>
-              {liveStats.error ? (
-                <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                  Live backend statistics are temporarily unavailable (confirm backend is running on port 8080).
-                </p>
-              ) : liveStats.groqConfigured !== null && (
-                <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
-                  <span className={`rounded-full border px-2.5 py-1 ${liveStats.groqConfigured ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-                    Groq AI: {liveStats.groqConfigured ? 'Ready' : 'Key not set'}
-                  </span>
-                  <span className={`rounded-full border px-2.5 py-1 ${liveStats.tesseractAvailable ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-                    Tesseract OCR: {liveStats.tesseractAvailable ? 'Ready' : 'Not installed'}
-                  </span>
-                </div>
-              )}
-              <div className="rounded-xl bg-brand-50/70 border border-brand-100 p-3.5 text-xs text-brand-900 leading-relaxed">
-                <strong>Transparency first:</strong> Every directory entry and price estimate is tagged with its verification status (<code>SAMPLE_DEMO</code>, <code>PENDING_REVIEW</code>, or <code>VERIFIED</code>).
-              </div>
-            </div>
+          {/* Authentic Mini Product Preview backed by Real DB Snapshot */}
+          <div className="lg:col-span-6 hn-reveal hn-stagger-2">
+            <LandingProductPreview liveStats={liveStats} />
           </div>
         </div>
       </section>
 
-      {/* Modules Grid */}
-      <section className="w-full px-4 py-14 sm:px-6 lg:px-10">
-        <div className="max-w-2xl mb-10">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Seven Integrated Modules</h2>
-          <p className="mt-2 text-slate-600">
-            Designed to reduce healthcare information gaps with clear interfaces backed by Java Spring Boot, MySQL 8, Groq AI, OpenStreetMap, and Tesseract OCR.
-          </p>
+      {/* Three Flagship Innovations — Bento Grid */}
+      <section className="w-full px-4 py-16 sm:px-6 lg:px-8 xl:px-10">
+        <div className="max-w-2xl mb-10 space-y-2">
+          <p className="hn-eyebrow">Flagship Innovations</p>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B2336]">Intelligence Where Patients Need It Most</h2>
+          <p className="text-sm sm:text-base text-[#64748B]">Three focused tools designed to reduce confusion around symptoms, medical costs, and laboratory reports.</p>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {modules.map(({ icon: Icon, title, desc, to, color }) => (
-            <Link key={title} to={to} className="hn-card p-6 group transition hover:border-brand-300 hover:shadow-soft flex flex-col">
-              <div className={`h-11 w-11 rounded-xl flex items-center justify-center mb-4 ${color}`}>
-                <Icon className="h-5 w-5" />
+        <div className="grid gap-5 lg:grid-cols-3">
+          {flagshipInnovations.map(({ icon: Icon, badge, badgeTone, iconTone, title, desc, to, previewType }, idx) => (
+            <Link key={title} to={to} className={`hn-flagship-card p-6 flex flex-col justify-between gap-5 group hn-reveal hn-stagger-${idx + 1}`}>
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className={`h-11 w-11 rounded-xl border flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${iconTone}`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${badgeTone}`}>
+                    {badge}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-lg font-bold text-[#0B2336] group-hover:text-[#0D9488] transition-colors">{title}</h3>
+                  <p className="text-sm text-[#64748B] leading-relaxed">{desc}</p>
+                </div>
+
+                {/* Crisp Miniature UI Context Strip */}
+                {previewType === 'chat' && (
+                  <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 space-y-1.5 text-[11px]">
+                    <div className="flex items-center justify-between text-[#64748B]">
+                      <span className="font-semibold text-[#0F766E]">SafeMarkdown Output</span>
+                      <span>EN / HI</span>
+                    </div>
+                    <p className="text-[#334155]">Suggests specialty + <strong>108 / 112</strong> escalation.</p>
+                  </div>
+                )}
+                {previewType === 'cost' && (
+                  <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 space-y-1.5 text-[11px]">
+                    <div className="flex items-center justify-between text-[#64748B]">
+                      <span className="font-semibold text-[#0369A1]">Category Range Scale</span>
+                      <span>Indicative</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 pt-0.5">
+                      <span className="h-2 flex-1 rounded-full bg-[#14B8A6]/70" />
+                      <span className="h-2 flex-[1.5] rounded-full bg-[#0D9488]" />
+                      <span className="h-2 flex-[2] rounded-full bg-[#0369A1]" />
+                    </div>
+                  </div>
+                )}
+                {previewType === 'ocr' && (
+                  <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 space-y-1.5 text-[11px]">
+                    <div className="flex items-center justify-between text-[#64748B]">
+                      <span className="font-semibold text-[#047857]">Unit-Safe Extraction</span>
+                      <span>Max 10 MB</span>
+                    </div>
+                    <p className="font-mono text-[10.5px] text-[#334155]">PNG · JPG · PDF → <span className="text-[#0F766E] font-semibold">10^3/uL · 10^6/uL</span></p>
+                  </div>
+                )}
               </div>
-              <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-700 transition">{title}</h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed flex-1">{desc}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700">
-                Open module <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D9488]">
+                Open tool <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
           ))}
         </div>
+      </section>
 
-        <div className="mt-10">
-          <DisclaimerBanner variant="warning" title="Important Medical & Data Transparency Notice">
-            HealthNavigator AI is an educational healthcare navigation platform—it does <strong>not</strong> diagnose medical conditions, prescribe medicines, or provide guaranteed hospital quotations. For medical emergencies in India, call <strong>108</strong> or <strong>112</strong> immediately.
-          </DisclaimerBanner>
+      {/* Six Core Features */}
+      <section className="bg-white border-y border-[#E2E8F0] py-16">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
+          <div className="max-w-2xl mb-10 space-y-2">
+            <p className="hn-eyebrow">Complete Platform</p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B2336]">Six Core Healthcare Modules</h2>
+            <p className="text-sm sm:text-base text-[#64748B]">One unified platform backed by React, Spring Boot 3, MySQL 8, Groq AI, OpenStreetMap, and Tesseract OCR.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {sixCoreFeatures.map(({ icon: Icon, title, desc, to }) => (
+              <Link key={title} to={to} className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#0D9488]/40 hover:shadow-elevated p-5 flex items-start gap-4 transition group">
+                <div className="h-10 w-10 rounded-xl bg-white border border-[#E2E8F0] text-[#0D9488] flex items-center justify-center shrink-0">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <h3 className="text-sm font-bold text-[#0F172A] group-hover:text-[#0D9488] transition">{title}</h3>
+                  <p className="text-xs text-[#64748B] leading-relaxed">{desc}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* How It Works */}
-      <section className="w-full bg-white border-y border-slate-200/80 px-4 py-14 sm:px-6 lg:px-10">
-        <div className="max-w-3xl mb-10">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-700">Simple Workflow</span>
-          <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">How HealthNavigator AI Works</h2>
-          <p className="mt-2 text-sm sm:text-base text-slate-600">
-            Designed like a clear, trustworthy everyday portal — from finding care to preparing informed questions for your doctor.
-          </p>
+      <section className="w-full px-4 py-16 sm:px-6 lg:px-8 xl:px-10">
+        <div className="max-w-2xl mb-10 space-y-2">
+          <p className="hn-eyebrow text-[#0D9488]">How It Works</p>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B2336]">From Questions to Clear Next Steps</h2>
         </div>
         <div className="grid gap-5 md:grid-cols-3">
           {howItWorks.map((item) => (
-            <div key={item.step} className="rounded-2xl border border-slate-200 bg-[#eaeded]/50 p-6 space-y-2.5">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#131921] text-[#febd69] text-xs font-extrabold">
-                {item.step}
+            <div key={item.num} className="hn-card p-6 space-y-3">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B2336] text-[#5EEAD4] text-xs font-bold">
+                {item.num}
               </span>
-              <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+              <h3 className="text-base font-bold text-[#0F172A]">{item.title}</h3>
+              <p className="text-sm text-[#64748B] leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Frequently Asked Questions */}
-      <section className="w-full px-4 py-14 sm:px-6 lg:px-10">
-        <div className="grid gap-8 lg:grid-cols-12 items-start">
-          <div className="lg:col-span-4 space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-700">Transparency &amp; Safety</span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Frequently Asked Questions</h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Clear answers about sample data labels, AI medical safety guardrails, and document privacy.
+      {/* Healthcare Discovery Preview */}
+      <section className="w-full px-4 pb-16 sm:px-6 lg:px-8 xl:px-10">
+        <div className="relative overflow-hidden rounded-2xl hn-mesh-dark text-white p-7 sm:p-10 grid gap-8 lg:grid-cols-12 items-center" style={{ boxShadow: '0 20px 50px -20px rgba(11, 35, 54, 0.45)' }}>
+          <div className="pointer-events-none absolute inset-0 hn-grid-pattern-dark opacity-70" aria-hidden="true" />
+          <div className="relative lg:col-span-7 space-y-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-[#5EEAD4]">
+              <MapPin className="h-3.5 w-3.5" /> Interactive Discovery Preview · Bhopal
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Explore Facilities &amp; Compare Side by Side</h2>
+            <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
+              Browse sample hospitals across Arera Colony, MP Nagar, TT Nagar, Kolar Road, Shahpura, and Idgah Hills on an interactive OpenStreetMap map — no fabricated star ratings or fake reviews.
             </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {['Cardiology', 'Orthopedics', 'Pediatrics', 'Gynecology', 'General Medicine'].map((s) => (
+                <Link
+                  key={s}
+                  to={`/hospitals?specialty=${encodeURIComponent(s)}`}
+                  className="rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 text-xs font-medium text-white transition"
+                >
+                  {s}
+                </Link>
+              ))}
+            </div>
           </div>
-          <div className="lg:col-span-8 space-y-3">
-            {faqs.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div key={item.q} className="hn-card overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 transition"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div className="relative lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-3">
+            <Link to="/hospitals" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D9488] hover:bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-white transition active:scale-[0.985]">
+              <Building2 className="h-4 w-4" /> Browse Bhopal Hospitals
+            </Link>
+            <Link to="/compare" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 px-5 py-3 text-sm font-semibold text-white transition active:scale-[0.985]">
+              <GitCompareArrows className="h-4 w-4" /> Open Comparison Matrix
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Bottom Conversion Banner */}
-      <section className="w-full px-4 pb-6 sm:px-6 lg:px-10">
-        <div className="rounded-2xl bg-gradient-to-r from-[#131921] via-[#232f3e] to-[#0f3d3e] text-white p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-md">
-          <div className="space-y-2 max-w-2xl">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Ready to navigate healthcare with clarity?</h2>
-            <p className="text-sm text-slate-200 leading-relaxed">
-              Create your free account to save Hindi &amp; English AI chats, organize reminders, and summarize lab reports securely.
-            </p>
+      {/* Trust, Privacy & Medical Safety */}
+      <section className="w-full px-4 pb-16 sm:px-6 lg:px-8 xl:px-10 space-y-6">
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="hn-card p-5 space-y-2">
+            <Lock className="h-5 w-5 text-[#0D9488]" />
+            <h3 className="text-sm font-bold text-[#0F172A]">Privacy &amp; Security</h3>
+            <p className="text-xs text-[#64748B] leading-relaxed">BCrypt password hashing, signed JWT authentication, role-protected admin endpoints, and private report storage with immediate deletion.</p>
+          </div>
+          <div className="hn-card p-5 space-y-2">
+            <ShieldCheck className="h-5 w-5 text-[#0D9488]" />
+            <h3 className="text-sm font-bold text-[#0F172A]">Transparent Data Labels</h3>
+            <p className="text-xs text-[#64748B] leading-relaxed">Demonstration hospitals, doctors, and INR estimates are clearly marked <code>SAMPLE_DEMO</code>. Zero invented testimonials, partner logos, or ratings.</p>
+          </div>
+          <div className="hn-card p-5 space-y-2">
+            <PhoneCall className="h-5 w-5 text-[#DC2626]" />
+            <h3 className="text-sm font-bold text-[#0F172A]">Emergency First (India)</h3>
+            <p className="text-xs text-[#64748B] leading-relaxed">Automatic warning detection escalates urgent symptoms directly to <strong className="text-[#DC2626]">108</strong> (Ambulance) and <strong className="text-[#DC2626]">112</strong> (National Emergency).</p>
+          </div>
+        </div>
+
+        <DisclaimerBanner variant="warning" title="Medical Safety Disclosure">
+          HealthNavigator AI provides educational healthcare information and navigation only — it does <strong>not</strong> diagnose medical conditions, prescribe medicines, or offer guaranteed hospital quotations. Always consult a qualified physician for medical decisions.
+        </DisclaimerBanner>
+
+        {/* Final CTA */}
+        <div className="rounded-2xl border border-[#CCFBF1] bg-gradient-to-r from-[#F0FDFA] to-[#ECFDF5] p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <div className="space-y-1">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#0B2336]">Ready to simplify your healthcare journey?</h2>
+            <p className="text-sm text-[#475569]">Create a free account to save AI conversations, plan appointments, and summarize reports.</p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link to="/register" className="hn-btn-primary px-6 py-3 text-sm">
-              Create Free Account <ArrowRight className="h-4 w-4" />
+              Get Started <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/about" className="inline-flex items-center justify-center rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 px-5 py-3 text-sm font-semibold text-white transition">
-              Safety &amp; Privacy
+            <Link to="/about" className="hn-btn-secondary px-5 py-3 text-sm">
+              About &amp; Safety
             </Link>
           </div>
         </div>

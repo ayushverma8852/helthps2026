@@ -63,6 +63,7 @@ export default function DoctorDiscoveryPage() {
   return (
     <div className="space-y-5 fade-in">
       <PageHeader
+        eyebrow="Provider Directory"
         title="Doctor Discovery"
         subtitle="Search sample physician profiles by specialty, hospital category, or spoken language."
       />
@@ -115,18 +116,16 @@ export default function DoctorDiscoveryPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {doctors.map((d) => (
-            <div key={d.id} className="hn-card p-5 flex flex-col gap-3 hover:border-brand-300 transition">
+            <div key={d.id} className="hn-card-hover min-w-0 p-5 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="h-11 w-11 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
-                    <Stethoscope className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 leading-snug truncate">{d.fullName}</h3>
-                    <p className="text-xs font-semibold text-brand-700">{d.specialty}</p>
-                  </div>
+                <div className="h-10 w-10 rounded-xl bg-[#F0FDFA] border border-[#CCFBF1] text-[#0D9488] flex items-center justify-center shrink-0">
+                  <Stethoscope className="h-5 w-5" />
                 </div>
                 <VerificationBadge status={d.verificationStatus} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-[#0F172A] leading-snug">{d.fullName}</h3>
+                <p className="text-xs font-semibold text-[#0D9488] mt-0.5">{d.specialty}</p>
               </div>
 
               <div className="space-y-1.5 text-xs text-slate-600 flex-1">
