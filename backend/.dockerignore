@@ -1,0 +1,12 @@
+target/
+.secrets/
+.runtime/
+.git/
+logs/
+uploads/
+.env
+.env.*
+*.dpapi
+*.log
+*.pem
+*.key
