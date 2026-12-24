@@ -37,10 +37,27 @@ public final class LocationDtos {
 
     public record LocationSearchResponse(
             String query,
+            String usedQuery,
+            String provider,
             List<LocationSearchResult> results,
             boolean cached,
             String status,
             String message
+    ) {}
+
+    public record HospitalNameSearchResponse(
+            String query,
+            int totalCount,
+            int osmCount,
+            int directoryVerifiedCount,
+            int directoryDemoCount,
+            String osmStatus,
+            String osmMessage,
+            String provider,
+            boolean cached,
+            String attribution,
+            String disclaimer,
+            List<NearbyHospitalItem> hospitals
     ) {}
 
     /**

@@ -142,7 +142,15 @@ export default function HospitalDiscoveryPage() {
   const [placeInput, setPlaceInput] = useState('');
   const [placeSearching, setPlaceSearching] = useState(false);
   const [placeResults, setPlaceResults] = useState([]);
+  const [placeNotice, setPlaceNotice] = useState('');
+  const [placeProvider, setPlaceProvider] = useState('');
   const [placeError, setPlaceError] = useState('');
+  const [pickMode, setPickMode] = useState(false);
+
+  // Direct live hospital name search (e.g., Nilay, SAGE)
+  const [hospitalNameInput, setHospitalNameInput] = useState('');
+  const [nameSearching, setNameSearching] = useState(false);
+  const [nameSearchMeta, setNameSearchMeta] = useState(null);
 
   // Results state
   const [hospitals, setHospitals] = useState([]);
@@ -183,6 +191,7 @@ export default function HospitalDiscoveryPage() {
     setLoading(true);
     setLoadError('');
     setNearbyMeta(null);
+    setNameSearchMeta(null);
     try {
       const params = {};
       if (qState.q) params.q = qState.q;
@@ -213,6 +222,7 @@ export default function HospitalDiscoveryPage() {
 
     setLoading(true);
     setLoadError('');
+    setNameSearchMeta(null);
 
     const cacheKey = `${makeSessionCacheKey('nearby', loc.lat, loc.lon, radius)}|q=${qState.q}|t=${qState.type}|e=${qState.emergencyOnly}`;
     if (!forceRefresh) {
@@ -220,6 +230,10 @@ export default function HospitalDiscoveryPage() {
       if (cached) {
         setHospitals(cached.hospitals || []);
         setNearbyMeta(cached);
+        // Never silently present SAMPLE_DEMO records as live results when Overpass fails.
+        if (cached.osmStatus === 'UNAVAILABLE') {
+          setSourceFilter('REAL');
+        }
         setLoading(false);
         return;
       }
@@ -243,6 +257,9 @@ export default function HospitalDiscoveryPage() {
       nearbyCache.set(cacheKey, res.data);
       setHospitals(res.data?.hospitals || []);
       setNearbyMeta(res.data);
+      if (res.data?.osmStatus === 'UNAVAILABLE') {
+        setSourceFilter('REAL');
+      }
     } catch (err) {
       if (isAbortError(err)) return;
       const msg = getApiError(err, 'Could not load nearby hospitals right now.');
@@ -350,14 +367,20 @@ export default function HospitalDiscoveryPage() {
 
     setPlaceSearching(true);
     setPlaceError('');
+    setPlaceNotice('');
+    setPlaceProvider('');
     setLocationError('');
 
     const key = `search:${q.toLowerCase()}`;
     const cached = searchPlaceCache.get(key);
     if (cached) {
       setPlaceResults(cached.results || []);
+      setPlaceProvider(cached.provider || '');
+      if (cached.status === 'OK' && cached.message) {
+        setPlaceNotice(cached.message);
+      }
       if ((cached.results || []).length === 0) {
-        setPlaceError(cached.message || 'No matching locations found. Try adding your city or state.');
+        setPlaceError(cached.message || 'No matching locations found. Try adding your city or pick a pin on the map.');
       }
       setPlaceSearching(false);
       return;
@@ -371,15 +394,106 @@ export default function HospitalDiscoveryPage() {
       searchPlaceCache.set(key, res.data);
       const list = res.data?.results || [];
       setPlaceResults(list);
+      setPlaceProvider(res.data?.provider || '');
+      if (res.data?.status === 'OK' && res.data?.message) {
+        setPlaceNotice(res.data.message);
+      }
       if (list.length === 0) {
-        setPlaceError(res.data?.message || 'No matching locations found. Try a broader locality or PIN code.');
+        setPlaceError(res.data?.message || 'No matching locations found. Try a broader locality, PIN code, or click "Pick on map".');
       }
     } catch (err) {
       if (isAbortError(err)) return;
-      setPlaceError(getApiError(err, 'Location search failed. Please try again.'));
+      setPlaceError(getApiError(err, 'Location search failed. You can still use GPS or click "Pick on map".'));
     } finally {
       if (searchAbortRef.current === controller) {
         setPlaceSearching(false);
+      }
+    }
+  };
+
+  const handleMapPick = async (lat, lon) => {
+    setPickMode(false);
+    setLocationError('');
+    setPlaceError('');
+    setPlaceNotice('');
+    setPlaceResults([]);
+    setSelected(null);
+    setDetail(null);
+
+    const provisional = {
+      lat,
+      lon,
+      accuracy: null,
+      mode: 'map',
+      label: 'Pinned map location (resolving area...)',
+      details: null,
+    };
+    setUserLocation(provisional);
+    setSourceFilter('ALL');
+
+    try {
+      const rev = await resolveAddressForCoords(lat, lon);
+      const label = formatLocationLabel(rev) || 'Pinned map location';
+      setUserLocation({ ...provisional, label, details: rev });
+      saveCoarseLocation(rev);
+    } catch {
+      setUserLocation({
+        ...provisional,
+        label: 'Pinned map location (address lookup unavailable)',
+        details: null,
+      });
+    }
+  };
+
+  const handleSearchHospitalByName = async (e) => {
+    e?.preventDefault?.();
+    const q = hospitalNameInput.trim();
+    if (q.length < 2) {
+      toast.error('Enter at least 2 characters to search hospitals by name (e.g., Nilay, SAGE).');
+      return;
+    }
+
+    nearbyAbortRef.current?.abort();
+    const controller = new AbortController();
+    nearbyAbortRef.current = controller;
+
+    setNameSearching(true);
+    setLoading(true);
+    setLoadError('');
+    setSelected(null);
+    setDetail(null);
+    setNearbyMeta(null);
+
+    try {
+      const params = { q, includeDemo: true };
+      if (userLocation) {
+        params.lat = userLocation.lat;
+        params.lon = userLocation.lon;
+      }
+      const res = await api.get('/location/search-hospitals', {
+        params,
+        signal: controller.signal,
+      });
+      const list = (res.data?.hospitals || []).map((item) => ({
+        ...item,
+        distanceKm: item.distanceKm >= 0 ? item.distanceKm : null,
+      }));
+      setHospitals(list);
+      setNameSearchMeta(res.data);
+      if (res.data?.osmStatus === 'UNAVAILABLE') {
+        setSourceFilter('REAL');
+      } else {
+        setSourceFilter('ALL');
+      }
+    } catch (err) {
+      if (isAbortError(err)) return;
+      const msg = getApiError(err, 'Live hospital name search failed. Please retry.');
+      setLoadError(msg);
+      toast.error(msg);
+    } finally {
+      if (nearbyAbortRef.current === controller) {
+        setLoading(false);
+        setNameSearching(false);
       }
     }
   };
@@ -622,6 +736,16 @@ export default function HospitalDiscoveryPage() {
                   : 'Use my location'}
             </button>
 
+            <button
+              type="button"
+              onClick={() => setPickMode((v) => !v)}
+              aria-pressed={pickMode}
+              className={pickMode ? 'hn-btn-accent py-2 px-3 text-xs' : 'hn-btn-secondary py-2 px-3 text-xs'}
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              {pickMode ? 'Cancel map pin' : 'Pick on map'}
+            </button>
+
             {userLocation && (
               <button
                 type="button"
@@ -785,11 +909,38 @@ export default function HospitalDiscoveryPage() {
           </div>
         )}
 
+        {/* Direct live hospital name search (Nilay, SAGE, AIIMS, partial names) */}
+        <form onSubmit={handleSearchHospitalByName} className="pt-2 border-t border-line flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1">
+            <Building2 className="h-4 w-4 text-ink-muted absolute left-3 top-2.5" />
+            <input
+              type="text"
+              className="hn-input pl-9 text-sm"
+              placeholder="Search hospital directly by name in OpenStreetMap (e.g., Nilay Hospital, SAGE, AIIMS)..."
+              value={hospitalNameInput}
+              onChange={(e) => setHospitalNameInput(e.target.value)}
+              maxLength={140}
+              aria-label="Direct hospital name search"
+            />
+          </div>
+          <button type="submit" disabled={nameSearching} className="hn-btn-secondary py-2 px-4 text-xs shrink-0">
+            {nameSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+            {nameSearching ? 'Searching...' : 'Find hospital'}
+          </button>
+        </form>
+
         {/* Manual search candidate results */}
+        {placeNotice && !placeError && (
+          <p className="text-[11px] text-brand-700 bg-brand-50/70 border border-brand-200/80 rounded px-3 py-1.5">
+            {placeNotice}{placeProvider ? ` · via ${placeProvider.replace('_', ' ')}` : ''}
+          </p>
+        )}
+
         {placeResults.length > 0 && (
           <div className="border border-line rounded-md divide-y divide-line bg-surface overflow-hidden">
-            <p className="px-3 py-1.5 bg-subtle/60 text-[11px] font-medium text-ink-muted">
-              Select a matching location:
+            <p className="px-3 py-1.5 bg-subtle/60 text-[11px] font-medium text-ink-muted flex items-center justify-between gap-2">
+              <span>Select a matching location ({placeResults.length} found):</span>
+              {placeProvider && <span>Source: {placeProvider.replace('_', ' ')}</span>}
             </p>
             {placeResults.map((place, idx) => (
               <button
@@ -892,14 +1043,27 @@ export default function HospitalDiscoveryPage() {
       </form>
 
       {/* Source Status / Warnings */}
-      {nearbyMeta?.osmStatus === 'UNAVAILABLE' && (
-        <DisclaimerBanner variant="warning" title="Live OpenStreetMap lookup temporarily unavailable">
+      {(nearbyMeta?.osmStatus === 'UNAVAILABLE' || nameSearchMeta?.osmStatus === 'UNAVAILABLE') && (
+        <DisclaimerBanner variant="warning" title="Live OpenStreetMap provider unavailable">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>{nearbyMeta.osmMessage} Any matching directory records below are labeled separately.</span>
-            <button type="button" onClick={handleRetry} className="hn-btn-secondary py-1 px-3 text-xs">
-              <RefreshCw className="h-3.5 w-3.5" /> Retry
-            </button>
+            <span>
+              {nearbyMeta?.osmMessage || nameSearchMeta?.osmMessage} SAMPLE_DEMO directory records are hidden from the Real / OSM tab so they are never confused with live hospitals.
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setPickMode(true)} className="hn-btn-secondary py-1 px-3 text-xs">
+                <MapPin className="h-3.5 w-3.5" /> Pick on map
+              </button>
+              <button type="button" onClick={handleRetry} className="hn-btn-secondary py-1 px-3 text-xs">
+                <RefreshCw className="h-3.5 w-3.5" /> Retry
+              </button>
+            </div>
           </div>
+        </DisclaimerBanner>
+      )}
+
+      {nameSearchMeta?.osmStatus === 'EMPTY' && (
+        <DisclaimerBanner variant="info" title="No matching live OpenStreetMap hospitals found">
+          {nameSearchMeta.osmMessage}
         </DisclaimerBanner>
       )}
 
@@ -1107,6 +1271,8 @@ export default function HospitalDiscoveryPage() {
               onSelect={handleSelectHospital}
               userLocation={userLocation}
               radiusKm={userLocation ? radiusKm : null}
+              pickMode={pickMode}
+              onMapPick={handleMapPick}
             />
           </Suspense>
 

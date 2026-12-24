@@ -1,5 +1,6 @@
 package com.healthnavigator.controller;
 
+import com.healthnavigator.dto.LocationDtos.HospitalNameSearchResponse;
 import com.healthnavigator.dto.LocationDtos.LocationSearchResponse;
 import com.healthnavigator.dto.LocationDtos.NearbyHospitalsResponse;
 import com.healthnavigator.dto.LocationDtos.ReverseGeocodeResponse;
@@ -31,6 +32,17 @@ public class LocationController {
     @GetMapping("/search")
     public LocationSearchResponse searchLocations(@RequestParam String q) {
         return locationService.searchLocations(q);
+    }
+
+    @GetMapping("/search-hospitals")
+    public HospitalNameSearchResponse searchHospitalsByName(
+            @RequestParam String q,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lon,
+            @RequestParam(required = false) Integer radiusKm,
+            @RequestParam(defaultValue = "true") boolean includeDemo
+    ) {
+        return locationService.searchHospitalsByName(q, lat, lon, radiusKm, includeDemo);
     }
 
     @GetMapping("/nearby-hospitals")

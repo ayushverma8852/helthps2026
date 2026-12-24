@@ -780,5 +780,58 @@ export async function handleMockRequest(config) {
     });
   }
 
+  if (method === 'GET' && path === '/location/search-hospitals') {
+    const q = String(params.q || '').trim().toLowerCase();
+    if (q.length < 2) return fail(400, 'Please enter at least 2 characters.');
+    const items = store.hospitals
+      .filter((h) => String(h.name || '').toLowerCase().includes(q) || String(h.area || '').toLowerCase().includes(q))
+      .map((h) => ({
+        id: `db-${h.id}`,
+        source: 'DATABASE_DEMO',
+        externalId: null,
+        dbHospitalId: h.id,
+        name: h.name,
+        hospitalType: h.hospitalType,
+        osmFacilityTag: null,
+        address: h.address,
+        locality: h.area,
+        city: h.city,
+        state: null,
+        postcode: null,
+        latitude: h.latitude != null ? Number(h.latitude) : null,
+        longitude: h.longitude != null ? Number(h.longitude) : null,
+        distanceKm: -1,
+        phone: h.phone,
+        website: h.website,
+        emergencyTag: h.emergencyAvailable ? 'yes' : null,
+        emergencyAvailable: h.emergencyAvailable,
+        openingHours: null,
+        open24x7: h.open24x7,
+        specialties: h.specialties || [],
+        facilities: h.facilities || [],
+        description: h.description,
+        verificationStatus: 'SAMPLE_DEMO',
+        dataSource: h.dataSource || 'Sample Demo Directory',
+        googleMapsDirectionsUrl: h.latitude != null && h.longitude != null
+          ? `https://www.google.com/maps/dir/?api=1&destination=${h.latitude},${h.longitude}&travelmode=driving`
+          : null,
+        lastVerifiedAt: h.lastVerifiedAt,
+      }));
+    return ok({
+      query: params.q,
+      totalCount: items.length,
+      osmCount: 0,
+      directoryVerifiedCount: 0,
+      directoryDemoCount: items.length,
+      osmStatus: 'UNAVAILABLE',
+      osmMessage: 'Explicit demo mode is enabled (VITE_USE_MOCK=true); live OpenStreetMap hospital name search is disabled.',
+      provider: 'DEMO',
+      cached: false,
+      attribution: '© OpenStreetMap contributors',
+      disclaimer: 'Demo mode sample records only — disable VITE_USE_MOCK for live OpenStreetMap results.',
+      hospitals: items,
+    });
+  }
+
   return ok({});
 }

@@ -107,18 +107,24 @@ public class AppProperties {
 
     public static class Location {
         private String nominatimBaseUrl = "https://nominatim.openstreetmap.org";
-        private String overpassUrls = "https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter";
+        private String photonBaseUrl = "https://photon.komoot.io";
+        private String overpassUrls = "https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter,https://overpass.openstreetmap.fr/api/interpreter";
         private String userAgent = "AyuSetu-HealthNavigator/1.0 (https://helthps2026.onrender.com)";
-        private int connectTimeoutSeconds = 10;
-        private int readTimeoutSeconds = 20;
+        private String contactEmail = "";
+        private int connectTimeoutSeconds = 8;
+        private int readTimeoutSeconds = 15;
         private long nominatimMinIntervalMs = 1100L;
+        private long photonMinIntervalMs = 500L;
         private long overpassMinIntervalMs = 1000L;
+        private int overpassMaxRetries = 1;
         private long geocodeCacheTtlSeconds = 86400L;
         private long overpassCacheTtlSeconds = 900L;
         private int maxCacheEntries = 500;
 
         public String getNominatimBaseUrl() { return nominatimBaseUrl; }
         public void setNominatimBaseUrl(String nominatimBaseUrl) { this.nominatimBaseUrl = nominatimBaseUrl; }
+        public String getPhotonBaseUrl() { return photonBaseUrl; }
+        public void setPhotonBaseUrl(String photonBaseUrl) { this.photonBaseUrl = photonBaseUrl; }
         public String getOverpassUrls() { return overpassUrls; }
         public void setOverpassUrls(String overpassUrls) { this.overpassUrls = overpassUrls; }
         public List<String> getOverpassUrlList() {
@@ -131,14 +137,29 @@ public class AppProperties {
         }
         public String getUserAgent() { return userAgent; }
         public void setUserAgent(String userAgent) { this.userAgent = userAgent; }
+        public String getContactEmail() { return contactEmail; }
+        public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
+        public String getEffectiveUserAgent() {
+            String ua = (userAgent == null || userAgent.isBlank())
+                    ? "AyuSetu-HealthNavigator/1.0 (https://helthps2026.onrender.com)"
+                    : userAgent.trim();
+            if (contactEmail != null && !contactEmail.isBlank() && !ua.contains(contactEmail.trim())) {
+                return ua + "; contact: " + contactEmail.trim();
+            }
+            return ua;
+        }
         public int getConnectTimeoutSeconds() { return connectTimeoutSeconds; }
         public void setConnectTimeoutSeconds(int connectTimeoutSeconds) { this.connectTimeoutSeconds = connectTimeoutSeconds; }
         public int getReadTimeoutSeconds() { return readTimeoutSeconds; }
         public void setReadTimeoutSeconds(int readTimeoutSeconds) { this.readTimeoutSeconds = readTimeoutSeconds; }
         public long getNominatimMinIntervalMs() { return nominatimMinIntervalMs; }
         public void setNominatimMinIntervalMs(long nominatimMinIntervalMs) { this.nominatimMinIntervalMs = nominatimMinIntervalMs; }
+        public long getPhotonMinIntervalMs() { return photonMinIntervalMs; }
+        public void setPhotonMinIntervalMs(long photonMinIntervalMs) { this.photonMinIntervalMs = photonMinIntervalMs; }
         public long getOverpassMinIntervalMs() { return overpassMinIntervalMs; }
         public void setOverpassMinIntervalMs(long overpassMinIntervalMs) { this.overpassMinIntervalMs = overpassMinIntervalMs; }
+        public int getOverpassMaxRetries() { return overpassMaxRetries; }
+        public void setOverpassMaxRetries(int overpassMaxRetries) { this.overpassMaxRetries = overpassMaxRetries; }
         public long getGeocodeCacheTtlSeconds() { return geocodeCacheTtlSeconds; }
         public void setGeocodeCacheTtlSeconds(long geocodeCacheTtlSeconds) { this.geocodeCacheTtlSeconds = geocodeCacheTtlSeconds; }
         public long getOverpassCacheTtlSeconds() { return overpassCacheTtlSeconds; }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
+import { Circle, MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { HOSPITAL_TYPE_LABELS } from '../utils/format.js';
@@ -102,12 +102,25 @@ function MapViewportController({ userLocation, radiusKm, selectedHospital }) {
   return null;
 }
 
+function MapClickPicker({ active, onPick }) {
+  useMapEvents({
+    click(e) {
+      if (active && typeof onPick === 'function') {
+        onPick(e.latlng.lat, e.latlng.lng);
+      }
+    },
+  });
+  return null;
+}
+
 export default function HospitalMap({
   hospitals = [],
   selectedHospital = null,
   onSelect,
   userLocation = null,
   radiusKm = null,
+  pickMode = false,
+  onMapPick = null,
 }) {
   const hasUserLocation =
     userLocation && isValidCoordinate(Number(userLocation.lat), Number(userLocation.lon));
@@ -131,12 +144,19 @@ export default function HospitalMap({
 
   return (
     <div className="space-y-2">
-      <div className="overflow-hidden rounded-lg border border-line bg-subtle h-[380px] sm:h-[440px] lg:h-[520px] relative">
-        <MapContainer center={initialCenter} zoom={12} scrollWheelZoom className="h-full w-full">
+      <div className={`overflow-hidden rounded-lg border bg-subtle h-[380px] sm:h-[440px] lg:h-[520px] relative ${pickMode ? 'border-brand-700 ring-2 ring-brand-700/25 cursor-crosshair' : 'border-line'}`}>
+        {pickMode && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] rounded-full bg-brand-700 text-white px-4 py-1.5 text-xs font-medium shadow-pop pointer-events-none">
+            Click anywhere on the map to place your location pin
+          </div>
+        )}
+        <MapContainer center={initialCenter} zoom={12} scrollWheelZoom className={`h-full w-full ${pickMode ? 'cursor-crosshair' : ''}`}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+
+          <MapClickPicker active={pickMode} onPick={onMapPick} />
 
           <MapViewportController
             userLocation={hasUserLocation ? userLocation : null}

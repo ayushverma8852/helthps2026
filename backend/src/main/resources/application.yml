@@ -68,12 +68,16 @@ app:
 
   location:
     nominatim-base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
-    overpass-urls: ${OVERPASS_URLS:https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter}
+    photon-base-url: ${PHOTON_BASE_URL:https://photon.komoot.io}
+    overpass-urls: ${OVERPASS_URLS:https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter,https://overpass.openstreetmap.fr/api/interpreter}
     user-agent: ${LOCATION_USER_AGENT:AyuSetu-HealthNavigator/1.0 (https://helthps2026.onrender.com)}
-    connect-timeout-seconds: ${LOCATION_CONNECT_TIMEOUT_SECONDS:10}
-    read-timeout-seconds: ${LOCATION_READ_TIMEOUT_SECONDS:20}
+    contact-email: ${LOCATION_CONTACT_EMAIL:}
+    connect-timeout-seconds: ${LOCATION_CONNECT_TIMEOUT_SECONDS:8}
+    read-timeout-seconds: ${LOCATION_READ_TIMEOUT_SECONDS:15}
     nominatim-min-interval-ms: ${NOMINATIM_MIN_INTERVAL_MS:1100}
+    photon-min-interval-ms: ${PHOTON_MIN_INTERVAL_MS:500}
     overpass-min-interval-ms: ${OVERPASS_MIN_INTERVAL_MS:1000}
+    overpass-max-retries: ${OVERPASS_MAX_RETRIES:1}
     geocode-cache-ttl-seconds: ${GEOCODE_CACHE_TTL_SECONDS:86400}
     overpass-cache-ttl-seconds: ${OVERPASS_CACHE_TTL_SECONDS:900}
     max-cache-entries: ${LOCATION_MAX_CACHE_ENTRIES:500}
