@@ -122,25 +122,33 @@ export default function LandingPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      api.get('/hospitals'),
-      api.get('/doctors'),
-      api.get('/costs/treatments'),
-    ])
-      .then(([hRes, dRes, tRes]) => {
-        if (!active) return;
-        setStats({
-          hospitals: Array.isArray(hRes.data) ? hRes.data.length : null,
-          doctors: Array.isArray(dRes.data) ? dRes.data.length : null,
-          treatments: Array.isArray(tRes.data) ? tRes.data.length : null,
-          error: false,
+    const loadStats = () => {
+      Promise.all([
+        api.get('/hospitals'),
+        api.get('/doctors'),
+        api.get('/costs/treatments'),
+      ])
+        .then(([hRes, dRes, tRes]) => {
+          if (!active) return;
+          setStats({
+            hospitals: Array.isArray(hRes.data) ? hRes.data.length : null,
+            doctors: Array.isArray(dRes.data) ? dRes.data.length : null,
+            treatments: Array.isArray(tRes.data) ? tRes.data.length : null,
+            error: false,
+          });
+        })
+        .catch(() => {
+          if (!active) return;
+          setStats((prev) => ({ ...prev, error: true }));
         });
-      })
-      .catch(() => {
-        if (!active) return;
-        setStats((prev) => ({ ...prev, error: true }));
-      });
-    return () => { active = false; };
+    };
+
+    loadStats();
+    window.addEventListener('hn:connection-restored', loadStats);
+    return () => {
+      active = false;
+      window.removeEventListener('hn:connection-restored', loadStats);
+    };
   }, []);
 
   const handleSearch = (e) => {

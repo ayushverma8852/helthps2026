@@ -15,29 +15,56 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+
     const handleUnauthorized = () => {
+      if (!active) return;
       setUser(null);
     };
+
+    const verifySession = () => {
+      const token = localStorage.getItem('hn_token');
+      if (!token) {
+        if (active) setLoading(false);
+        return;
+      }
+      api.get('/auth/me')
+        .then((res) => {
+          if (!active) return;
+          setUser(res.data);
+          localStorage.setItem('hn_user', JSON.stringify(res.data));
+        })
+        .catch((err) => {
+          if (!active) return;
+          const status = err?.response?.status;
+          // Only clear stored credentials on explicit auth failures, never on transient network errors.
+          if (status === 401 || status === 403) {
+            localStorage.removeItem('hn_token');
+            localStorage.removeItem('hn_user');
+            setUser(null);
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+
+    const handleRestored = () => {
+      if (localStorage.getItem('hn_token')) {
+        verifySession();
+      }
+    };
+
     window.addEventListener('hn:unauthorized', handleUnauthorized);
+    window.addEventListener('hn:connection-restored', handleRestored);
 
-    const token = localStorage.getItem('hn_token');
-    if (!token) {
-      setLoading(false);
-      return () => window.removeEventListener('hn:unauthorized', handleUnauthorized);
-    }
-    api.get('/auth/me')
-      .then((res) => {
-        setUser(res.data);
-        localStorage.setItem('hn_user', JSON.stringify(res.data));
-      })
-      .catch(() => {
-        localStorage.removeItem('hn_token');
-        localStorage.removeItem('hn_user');
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
+    verifySession();
 
-    return () => window.removeEventListener('hn:unauthorized', handleUnauthorized);
+    return () => {
+      active = false;
+      window.removeEventListener('hn:unauthorized', handleUnauthorized);
+      window.removeEventListener('hn:connection-restored', handleRestored);
+    };
   }, []);
 
   const login = async (email, password) => {

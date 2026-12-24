@@ -3,13 +3,14 @@ import {
   AlertTriangle,
   Bot,
   MessageSquarePlus,
+  RefreshCw,
   Send,
   ShieldAlert,
   Stethoscope,
   Trash2,
   User,
 } from 'lucide-react';
-import api, { getApiError } from '../../api/client.js';
+import api, { AI_TIMEOUT_MS, getApiError } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { DisclaimerBanner, LoadingState, PageHeader } from '../../components/UI.jsx';
@@ -43,9 +44,11 @@ export default function AssistantPage() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [sending, setSending] = useState(false);
 
   const loadConversations = async (selectFirst = false) => {
+    setLoadError('');
     const [stRes, listRes] = await Promise.all([
       api.get('/assistant/status'),
       api.get('/assistant/conversations'),
@@ -57,10 +60,31 @@ export default function AssistantPage() {
     }
   };
 
+  const retryLoad = () => {
+    setLoading(true);
+    loadConversations(true)
+      .catch((err) => {
+        const message = getApiError(err);
+        setLoadError(message);
+        toast.error(message);
+      })
+      .finally(() => setLoading(false));
+  };
+
   useEffect(() => {
     loadConversations(true)
-      .catch((err) => toast.error(getApiError(err)))
+      .catch((err) => {
+        const message = getApiError(err);
+        setLoadError(message);
+        toast.error(message);
+      })
       .finally(() => setLoading(false));
+
+    const handleRestored = () => {
+      loadConversations(false).catch(() => {});
+    };
+    window.addEventListener('hn:connection-restored', handleRestored);
+    return () => window.removeEventListener('hn:connection-restored', handleRestored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -121,6 +145,10 @@ export default function AssistantPage() {
         const created = await api.post('/assistant/conversations', { language });
         targetId = created.data.id;
         setActiveId(targetId);
+        setConversations((prev) => [
+          { id: created.data.id, title: created.data.title, language: created.data.language, updatedAt: new Date().toISOString() },
+          ...prev.filter((c) => c.id !== created.data.id),
+        ]);
       }
 
       tempUserId = `temp-${Date.now()}`;
@@ -133,10 +161,14 @@ export default function AssistantPage() {
       };
       setMessages((prev) => [...prev, tempUser]);
 
-      const res = await api.post(`/assistant/conversations/${targetId}/messages`, {
-        content,
-        language,
-      });
+      const res = await api.post(
+        `/assistant/conversations/${targetId}/messages`,
+        {
+          content,
+          language,
+        },
+        { timeout: AI_TIMEOUT_MS }
+      );
 
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== tempUserId),
@@ -189,7 +221,18 @@ export default function AssistantPage() {
         }
       />
 
-      {!status?.groqConfigured && (
+      {loadError && (
+        <DisclaimerBanner variant="warning" title="Unable to load assistant">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{loadError}</span>
+            <button type="button" onClick={retryLoad} className="hn-btn-secondary py-1 px-3 text-xs">
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </button>
+          </div>
+        </DisclaimerBanner>
+      )}
+
+      {!loadError && status && !status.groqConfigured && (
         <DisclaimerBanner variant="warning" title="Live AI not configured">
           Live responses require setting <code>GROQ_API_KEY</code> on the backend server (model: <code>{status?.model || 'openai/gpt-oss-120b'}</code>). Emergency keyword detection remains active.
         </DisclaimerBanner>

@@ -3,11 +3,12 @@ import {
   AlertTriangle,
   FileText,
   Loader2,
+  RefreshCw,
   Save,
   Trash2,
   Upload,
 } from 'lucide-react';
-import api, { getApiError } from '../../api/client.js';
+import api, { AI_TIMEOUT_MS, getApiError } from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { DisclaimerBanner, EmptyState, LoadingState, PageHeader } from '../../components/UI.jsx';
 import { formatBytes, formatDateTime } from '../../utils/format.js';
@@ -20,10 +21,12 @@ export default function ReportSummarizerPage() {
   const [editableText, setEditableText] = useState('');
   const [language, setLanguage] = useState('EN');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [summarizing, setSummarizing] = useState(false);
 
   const loadData = async () => {
+    setLoadError('');
     const [stRes, listRes] = await Promise.all([api.get('/reports/status'), api.get('/reports')]);
     setStatus(stRes.data);
     setReports(listRes.data);
@@ -34,10 +37,31 @@ export default function ReportSummarizerPage() {
     }
   };
 
+  const retryLoad = () => {
+    setLoading(true);
+    loadData()
+      .catch((err) => {
+        const message = getApiError(err);
+        setLoadError(message);
+        toast.error(message);
+      })
+      .finally(() => setLoading(false));
+  };
+
   useEffect(() => {
     loadData()
-      .catch((err) => toast.error(getApiError(err)))
+      .catch((err) => {
+        const message = getApiError(err);
+        setLoadError(message);
+        toast.error(message);
+      })
       .finally(() => setLoading(false));
+
+    const handleRestored = () => {
+      loadData().catch(() => {});
+    };
+    window.addEventListener('hn:connection-restored', handleRestored);
+    return () => window.removeEventListener('hn:connection-restored', handleRestored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -59,7 +83,7 @@ export default function ReportSummarizerPage() {
     formData.append('language', language);
     setUploading(true);
     try {
-      const res = await api.post('/reports/upload', formData);
+      const res = await api.post('/reports/upload', formData, { timeout: AI_TIMEOUT_MS });
       setReports((prev) => [res.data, ...prev]);
       setSelected(res.data);
       setEditableText(res.data.extractedText || '');
@@ -88,7 +112,11 @@ export default function ReportSummarizerPage() {
     if (!selected) return;
     setSummarizing(true);
     try {
-      const res = await api.post(`/reports/${selected.id}/summarize`, { extractedText: editableText, language });
+      const res = await api.post(
+        `/reports/${selected.id}/summarize`,
+        { extractedText: editableText, language },
+        { timeout: AI_TIMEOUT_MS }
+      );
       setSelected(res.data);
       setReports((prev) => prev.map((r) => (r.id === res.data.id ? res.data : r)));
       toast.success('Plain-language summary generated.');
@@ -148,6 +176,17 @@ export default function ReportSummarizerPage() {
           </div>
         }
       />
+
+      {loadError && (
+        <DisclaimerBanner variant="warning" title="Unable to load lab reports">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{loadError}</span>
+            <button type="button" onClick={retryLoad} className="hn-btn-secondary py-1 px-3 text-xs">
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </button>
+          </div>
+        </DisclaimerBanner>
+      )}
 
       {status && (!status.tesseractAvailable || !status.groqConfigured) && (
         <div className="grid gap-3 md:grid-cols-2">

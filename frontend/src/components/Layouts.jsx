@@ -15,15 +15,22 @@ import {
   LogOut,
   Menu,
   Phone,
+  RefreshCw,
   ShieldCheck,
   Stethoscope,
   UserCircle,
   Users,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCompare } from '../context/CompareContext.jsx';
-import { isDemoMode } from '../api/client.js';
+import {
+  getConnectionState,
+  isDemoMode,
+  retryConnection,
+  subscribeConnectionState,
+} from '../api/client.js';
 import { BrandLogo } from './UI.jsx';
 
 const HELPLINES = [
@@ -57,13 +64,64 @@ function HelplineBar() {
   );
 }
 
+function ConnectionStatusBanner({ compact = false }) {
+  const [conn, setConn] = useState(getConnectionState());
+  const [retrying, setRetrying] = useState(false);
+
+  useEffect(() => subscribeConnectionState(setConn), []);
+
+  if (conn.status !== 'offline' && conn.status !== 'config-error') {
+    return null;
+  }
+
+  const isConfigError = conn.status === 'config-error';
+
+  const handleRetry = async () => {
+    setRetrying(true);
+    try {
+      await retryConnection();
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  return (
+    <div
+      role="alert"
+      className={`${compact ? 'px-4 py-2.5 sm:px-6' : 'mx-auto w-full max-w-[1440px] px-5 py-2.5 sm:px-8 lg:px-12'} border-b ${
+        isConfigError
+          ? 'border-rose-200 bg-rose-50 text-rose-950'
+          : 'border-amber-200 bg-amber-50 text-amber-950'
+      }`}
+    >
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs">
+        <div className="flex items-start sm:items-center gap-2">
+          <WifiOff className={`h-4 w-4 shrink-0 mt-0.5 sm:mt-0 ${isConfigError ? 'text-rose-700' : 'text-amber-700'}`} />
+          <span>
+            <strong className="font-semibold">
+              {isConfigError ? 'Backend configuration error:' : 'Live backend unreachable:'}
+            </strong>{' '}
+            {conn.lastError || 'Cannot reach the server right now. Please try again.'}
+          </span>
+        </div>
+        {!isConfigError && (
+          <button
+            type="button"
+            onClick={handleRetry}
+            disabled={retrying}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-950 hover:bg-amber-100 disabled:opacity-60 transition"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${retrying ? 'animate-spin' : ''}`} />
+            {retrying ? 'Retrying...' : 'Retry connection'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function SiteFooter() {
-  const [demoMode, setDemoMode] = useState(isDemoMode());
-  useEffect(() => {
-    const onDemo = () => setDemoMode(true);
-    window.addEventListener('hn:demo-mode', onDemo);
-    return () => window.removeEventListener('hn:demo-mode', onDemo);
-  }, []);
+  const demoMode = isDemoMode();
 
   return (
     <footer className="relative z-[7] mt-auto border-t border-line bg-surface">
@@ -91,7 +149,7 @@ function SiteFooter() {
           <p>
             © {new Date().getFullYear()} AyuSetu · Demo directory data &amp; indicative estimates only — not a substitute for licensed medical care or official hospital quotes.
             {demoMode && (
-              <span className="ml-2 text-brand-700 font-medium">· Local preview mode (sample dataset)</span>
+              <span className="ml-2 text-brand-700 font-medium">· Explicit demo mode (VITE_USE_MOCK=true)</span>
             )}
           </p>
           <p className="shrink-0 text-ink-secondary">
@@ -200,6 +258,8 @@ export function PublicLayout() {
         )}
         <HelplineBar />
       </header>
+
+      <ConnectionStatusBanner />
 
       <main className={`flex-1 min-h-[calc(100vh-6rem)] ${isHome ? '' : 'bg-canvas'}`}>
         {isHome ? (
@@ -482,6 +542,8 @@ export function AppShell() {
         </div>
       )}
 
+      <ConnectionStatusBanner />
+
       <div className="bg-brand-700 h-10 shrink-0" aria-hidden="true" />
       <main className="relative z-[2] -mt-6 rounded-t-[2rem] bg-canvas flex-1 min-h-[calc(100vh-8.5rem)] w-full">
         <div className="mx-auto w-full max-w-[1440px] px-5 py-9 sm:px-8 sm:py-11 lg:px-12">
@@ -585,6 +647,7 @@ export function AdminShell() {
             ROLE_ADMIN
           </span>
         </header>
+        <ConnectionStatusBanner compact />
         <div className="bg-brand-700 h-7 shrink-0" aria-hidden="true" />
         <main className="relative z-[2] -mt-5 rounded-t-[1.75rem] bg-canvas flex-1 p-5 sm:p-7 lg:p-9 w-full max-w-6xl">
           <Outlet />

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Bot, Building2, Calculator, FileText } from 'lucide-react';
+import { ArrowRight, Bot, Building2, Calculator, FileText, RefreshCw } from 'lucide-react';
 import api, { getApiError } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useCompare } from '../../context/CompareContext.jsx';
@@ -24,7 +24,9 @@ export default function PatientDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadDashboard = () => {
+    setError('');
+    setLoading(true);
     Promise.all([
       api.get('/planner/dashboard'),
       api.get('/planner/appointments?status=UPCOMING'),
@@ -37,6 +39,13 @@ export default function PatientDashboard() {
       })
       .catch((err) => setError(getApiError(err)))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadDashboard();
+    const handleRestored = () => loadDashboard();
+    window.addEventListener('hn:connection-restored', handleRestored);
+    return () => window.removeEventListener('hn:connection-restored', handleRestored);
   }, []);
 
   if (loading) return <LoadingState message="Loading your overview..." />;
@@ -59,7 +68,16 @@ export default function PatientDashboard() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-10 fade-in">
-      {error && <DisclaimerBanner variant="warning">{error}</DisclaimerBanner>}
+      {error && (
+        <DisclaimerBanner variant="warning" title="Connection issue">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <button type="button" onClick={loadDashboard} className="hn-btn-secondary py-1 px-3 text-xs">
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </button>
+          </div>
+        </DisclaimerBanner>
+      )}
 
       {/* Greeting & minimal quick links */}
       <section className="space-y-5">

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Calculator, Info } from 'lucide-react';
+import { Calculator, Info, RefreshCw } from 'lucide-react';
 import api, { getApiError } from '../../api/client.js';
 import {
   DisclaimerBanner,
@@ -30,11 +30,13 @@ export default function CostEstimatorPage() {
   const [calculating, setCalculating] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadInitialData = () => {
     const paramTreatment = searchParams.get('treatmentId');
     const paramCity = searchParams.get('city');
     const paramCategory = searchParams.get('category') || '';
 
+    setLoadingInit(true);
+    setError('');
     Promise.all([api.get('/costs/treatments'), api.get('/costs/cities')])
       .then(([tRes, cRes]) => {
         setTreatments(tRes.data);
@@ -54,6 +56,13 @@ export default function CostEstimatorPage() {
       })
       .catch((err) => setError(getApiError(err)))
       .finally(() => setLoadingInit(false));
+  };
+
+  useEffect(() => {
+    loadInitialData();
+    const handleRestored = () => loadInitialData();
+    window.addEventListener('hn:connection-restored', handleRestored);
+    return () => window.removeEventListener('hn:connection-restored', handleRestored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -130,7 +139,20 @@ export default function CostEstimatorPage() {
         </div>
       </form>
 
-      {error && <DisclaimerBanner variant="warning">{error}</DisclaimerBanner>}
+      {error && (
+        <DisclaimerBanner variant="warning" title="Unable to load estimates">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => (treatments.length > 0 ? fetchEstimate(treatmentId, city, category, notes) : loadInitialData())}
+              className="hn-btn-secondary py-1 px-3 text-xs"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </button>
+          </div>
+        </DisclaimerBanner>
+      )}
 
       {calculating ? (
         <LoadingState message="Fetching database cost records..." />
