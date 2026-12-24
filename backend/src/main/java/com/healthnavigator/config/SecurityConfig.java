@@ -60,7 +60,8 @@ public class SecurityConfig {
                                 "/api/public/**",
                                 "/api/hospitals/**",
                                 "/api/doctors/**",
-                                "/api/costs/**"
+                                "/api/costs/**",
+                                "/api/location/**"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

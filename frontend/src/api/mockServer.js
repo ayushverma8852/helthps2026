@@ -675,5 +675,110 @@ export async function handleMockRequest(config) {
     return ok(u);
   }
 
+  // Explicit demo-mode location endpoints (clearly labeled SAMPLE_DEMO — never pretend to be live OpenStreetMap)
+  if (method === 'GET' && path === '/location/reverse') {
+    const lat = Number(params.lat);
+    const lon = Number(params.lon);
+    return ok({
+      lat,
+      lon,
+      displayName: 'Bhopal, Madhya Pradesh, India (Demo Mode)',
+      neighbourhood: 'Arera Colony',
+      locality: 'Arera Colony',
+      suburb: 'Arera Colony',
+      city: 'Bhopal',
+      state: 'Madhya Pradesh',
+      postcode: '462016',
+      country: 'India',
+      source: 'SAMPLE_DEMO',
+      cached: false,
+    });
+  }
+  if (method === 'GET' && path === '/location/search') {
+    const q = String(params.q || '').trim();
+    if (!q) return fail(400, 'Please enter a location query.');
+    return ok({
+      query: q,
+      results: [
+        {
+          lat: 23.2329,
+          lon: 77.4195,
+          displayName: `${q} — Bhopal Demo Center, Madhya Pradesh, India`,
+          locality: 'MP Nagar',
+          city: 'Bhopal',
+          state: 'Madhya Pradesh',
+          postcode: '462011',
+          type: 'demo',
+        },
+      ],
+      cached: false,
+      status: 'OK',
+      message: 'Explicit demo mode sample location (VITE_USE_MOCK=true).',
+    });
+  }
+  if (method === 'GET' && path === '/location/nearby-hospitals') {
+    const centerLat = Number(params.lat);
+    const centerLon = Number(params.lon);
+    const radiusKm = Number(params.radiusKm) || 5;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const calcKm = (la1, lo1, la2, lo2) => {
+      const a = Math.sin(toRad(la2 - la1) / 2) ** 2 +
+        Math.cos(toRad(la1)) * Math.cos(toRad(la2)) * Math.sin(toRad(lo2 - lo1) / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+    };
+    const q = String(params.q || '').toLowerCase();
+    const items = store.hospitals
+      .filter((h) => h.latitude != null && h.longitude != null)
+      .map((h) => ({
+        id: `db-${h.id}`,
+        source: 'DATABASE_DEMO',
+        externalId: null,
+        dbHospitalId: h.id,
+        name: h.name,
+        hospitalType: h.hospitalType,
+        osmFacilityTag: null,
+        address: h.address,
+        locality: h.area,
+        city: h.city,
+        state: null,
+        postcode: null,
+        latitude: Number(h.latitude),
+        longitude: Number(h.longitude),
+        distanceKm: Number(calcKm(centerLat, centerLon, Number(h.latitude), Number(h.longitude)).toFixed(2)),
+        phone: h.phone,
+        website: h.website,
+        emergencyTag: h.emergencyAvailable ? 'yes' : null,
+        emergencyAvailable: h.emergencyAvailable,
+        openingHours: null,
+        open24x7: h.open24x7,
+        specialties: h.specialties || [],
+        facilities: h.facilities || [],
+        description: h.description,
+        verificationStatus: 'SAMPLE_DEMO',
+        dataSource: h.dataSource || 'Sample Demo Directory',
+        googleMapsDirectionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${h.latitude},${h.longitude}&travelmode=driving`,
+        lastVerifiedAt: h.lastVerifiedAt,
+      }))
+      .filter((h) => h.distanceKm <= radiusKm)
+      .filter((h) => !q || String(h.name || '').toLowerCase().includes(q) || String(h.locality || '').toLowerCase().includes(q))
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+
+    return ok({
+      centerLat,
+      centerLon,
+      radiusKm,
+      totalCount: items.length,
+      osmCount: 0,
+      directoryVerifiedCount: 0,
+      directoryDemoCount: items.length,
+      osmStatus: 'UNAVAILABLE',
+      osmMessage: 'Explicit demo mode is enabled (VITE_USE_MOCK=true); live OpenStreetMap Overpass queries are disabled.',
+      cached: false,
+      attribution: '© OpenStreetMap contributors',
+      disclaimer: 'Demo mode sample records only — disable VITE_USE_MOCK to query real OpenStreetMap hospitals.',
+      hospitals: items,
+    });
+  }
+
   return ok({});
 }

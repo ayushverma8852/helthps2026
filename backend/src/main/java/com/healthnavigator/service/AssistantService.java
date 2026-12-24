@@ -143,7 +143,10 @@ public class AssistantService {
 
         if (groqService.isConfigured()) {
             try {
-                List<Map<String, String>> llmMessages = buildPromptMessages(existing, req.content(), lang, emergencyDetected);
+                String safeLocationContext = sanitizeCoarseLocation(req.locationContext());
+                List<Map<String, String>> llmMessages = buildPromptMessages(
+                        existing, req.content(), lang, emergencyDetected, safeLocationContext
+                );
                 String aiReply = groqService.chatCompletion(llmMessages, 0.3, 1500);
                 modelUsed = groqService.getModel();
                 replyContent = emergencyDetected ? buildEmergencyPrefix(lang) + "\n\n" + aiReply : aiReply;
@@ -176,15 +179,21 @@ public class AssistantService {
     }
 
     private List<Map<String, String>> buildPromptMessages(
-            List<ChatMessage> history, String latestUserMessage, String lang, boolean emergency
+            List<ChatMessage> history, String latestUserMessage, String lang, boolean emergency, String coarseLocation
     ) {
         List<Map<String, String>> msgs = new ArrayList<>();
-        String langInstruction = "HI".equals(lang)
-                ? "Respond primarily in clear, simple Hindi (Devanagari script), while keeping common medical terms in parentheses in English if helpful."
-                : "Respond in clear, simple English (or Hindi if the user writes in Hindi).";
+        String langInstruction = switch (lang) {
+            case "HI" -> "Respond primarily in clear, simple Hindi (Devanagari script), while keeping common medical terms in parentheses in English if helpful.";
+            case "HINGLISH" -> "Respond in natural, clear Hinglish (simple Hindi written in Roman/Latin script mixed with everyday English medical terms). Keep sentences short and easy to listen to aloud.";
+            default -> "Respond in clear, simple English (or Hindi/Hinglish if the user writes in Hindi/Hinglish).";
+        };
+
+        String locationInstruction = coarseLocation != null
+                ? "USER-CONSENTED APPROXIMATE AREA: The user explicitly opted to share their approximate area as \"" + coarseLocation + "\". Use this only for general local healthcare navigation context (do not claim specific live hospital wait times, doctor availability, ratings, or exact prices)."
+                : "";
 
         String systemPrompt = """
-                You are HealthNavigator AI, an educational healthcare navigation assistant for users in India (initial focus: Bhopal, Madhya Pradesh).
+                You are HealthNavigator AI, an educational healthcare navigation assistant for users in India.
                 STRICT SAFETY RULES:
                 1. NEVER state or imply a confirmed/definitive medical diagnosis.
                 2. NEVER prescribe medications, dosages, suggest specific OTC/prescription medicines (such as paracetamol or ibuprofen), or tell users to start/stop/change prescriptions.
@@ -193,10 +202,13 @@ public class AssistantService {
                 5. Provide balanced general healthcare education, explain medical terminology in plain language, share preventive care guidance, and suggest the most relevant medical specialty to consult.
                 6. Be empathetic, concise, structured with short bullet points, and honest about uncertainty.
                 7. Do NOT invent specific hospital phone numbers, real doctor ratings, or guaranteed treatment prices.
-                8. %s
+                8. When a user describes symptoms, ask 1–3 brief, relevant follow-up questions about severity, duration, and body location/setting when helpful (without delaying emergency escalation).
+                9. %s
+                %s
                 %s
                 """.formatted(
                 langInstruction,
+                locationInstruction,
                 emergency ? "IMPORTANT: The user may be describing emergency warning signs. Prioritize urging immediate emergency care (India: call 108 / 112 or visit the nearest emergency department immediately)." : ""
         );
 
@@ -211,6 +223,20 @@ public class AssistantService {
         }
         msgs.add(Map.of("role", "user", "content", latestUserMessage));
         return msgs;
+    }
+
+    public String sanitizeCoarseLocation(String raw) {
+        if (raw == null) return null;
+        // Strip decimal coordinates and 6-digit Indian PIN codes as defense-in-depth so precise residential data is never sent to Groq.
+        String cleaned = raw
+                .replaceAll("-?\\d{1,3}\\.\\d{2,}", "")
+                .replaceAll("\\b\\d{6}\\b", "")
+                .replaceAll("[,;\\s]+,", ",")
+                .replaceAll("\\s+", " ")
+                .replaceAll("^[\\s,;]+|[\\s,;]+$", "")
+                .trim();
+        if (cleaned.length() < 2) return null;
+        return cleaned.length() > 140 ? cleaned.substring(0, 140).trim() : cleaned;
     }
 
     public boolean detectEmergency(String text) {
@@ -233,12 +259,18 @@ public class AssistantService {
         if ("HI".equals(lang)) {
             return "आपातकालीन चेतावनी (Emergency Guidance): आपके संदेश में गंभीर लक्षण हो सकते हैं। कृपया देरी न करें—भारत में तुरंत 108 (एम्बुलेंस) या 112 (आपातकालीन सेवा) पर कॉल करें, या नजदीकी अस्पताल के इमरजेंसी विभाग में जाएं। यह AI सहायक डॉक्टर का विकल्प नहीं है।";
         }
+        if ("HINGLISH".equals(lang)) {
+            return "EMERGENCY GUIDANCE: Aapke message mein gambhir lakshan ho sakte hain. Kripya deri na karein — India mein turant 108 (ambulance) ya 112 (emergency services) par call karein, ya nazdeeki hospital ke emergency department mein jayein. Yeh AI assistant doctor ka vikalp nahi hai.";
+        }
         return "EMERGENCY GUIDANCE: Your message may describe urgent warning signs. Do not delay care—in India, call 108 (ambulance) or 112 (emergency services) immediately, or go to the nearest hospital emergency department right away. This AI assistant is not a substitute for emergency medical care.";
     }
 
     private String buildMissingKeyMessage(String lang) {
         if ("HI".equals(lang)) {
             return "Groq AI API कुंजी (GROQ_API_KEY) अभी सर्वर पर कॉन्फ़िगर नहीं है, इसलिए लाइव AI उत्तर उपलब्ध नहीं हैं।\n\nसेटअप करने के लिए:\n• `backend/.env` या सिस्टम पर्यावरण चर में `GROQ_API_KEY` जोड़ें।\n• `GROQ_MODEL` (डिफ़ॉल्ट: openai/gpt-oss-120b) आवश्यकतानुसार सेट करें।\n• बैकएंड सर्वर को पुनः प्रारंभ करें।\n\nतब तक आप मेडिकल कॉस्ट एस्टीमेटर, अस्पताल/डॉक्टर डायरेक्टरी और हेल्थकेयर प्लानर का पूरा उपयोग कर सकते हैं। यह जानकारी डॉक्टर की सलाह का विकल्प नहीं है।";
+        }
+        if ("HINGLISH".equals(lang)) {
+            return "Live AI responses abhi active nahi hain kyunki backend server par `GROQ_API_KEY` configured nahi hai.\n\nEnable karne ke liye:\n• Environment variable mein `GROQ_API_KEY` set karein.\n• Zaroorat ho to `GROQ_MODEL` (default: `openai/gpt-oss-120b`) set karein.\n• Spring Boot backend restart karein.\n\nTab tak aap Cost Estimator, Hospital Discovery aur Planner use kar sakte hain. Yeh doctor ki salah ka vikalp nahi hai.";
         }
         return "Live AI responses are not active yet because `GROQ_API_KEY` is not configured on the backend server.\n\nTo enable the Groq AI assistant:\n• Set `GROQ_API_KEY` as an environment variable (never commit it to Git).\n• Optionally set `GROQ_MODEL` (default: `openai/gpt-oss-120b`).\n• Restart the Spring Boot backend.\n\nWe never fabricate AI responses when the API key is missing. In the meantime, you can explore the Cost Estimator, Bhopal Hospital/Doctor Discovery, Comparison tool, and Healthcare Planner.";
     }
@@ -247,11 +279,18 @@ public class AssistantService {
         if ("HI".equals(lang)) {
             return "अभी Groq AI सेवा से संपर्क नहीं हो पाया (" + reason + ")। कृपया कुछ देर बाद पुनः प्रयास करें या सर्वर कॉन्फ़िगरेशन जांचें। गंभीर लक्षणों के लिए तुरंत 108 या 112 पर कॉल करें।";
         }
+        if ("HINGLISH".equals(lang)) {
+            return "Abhi Groq AI service se contact nahi ho paya (" + reason + "). Kripya thodi der baad dubara try karein. Gambhir lakshan hone par turant 108 ya 112 par call karein.";
+        }
         return "Could not complete the live AI request right now (" + reason + "). Please try again shortly or verify your Groq API settings. For any urgent health concerns, please consult a doctor or call 108 / 112 in India.";
     }
 
-    private String normalizeLang(String lang) {
-        return lang != null && "HI".equalsIgnoreCase(lang.trim()) ? "HI" : "EN";
+    public String normalizeLang(String lang) {
+        if (lang == null) return "EN";
+        String upper = lang.trim().toUpperCase(Locale.ROOT);
+        if ("HI".equals(upper) || "HI-IN".equals(upper) || "HINDI".equals(upper)) return "HI";
+        if ("HINGLISH".equals(upper) || "HI-LATN".equals(upper) || "EN-HI".equals(upper)) return "HINGLISH";
+        return "EN";
     }
 
     private ConversationSummaryResponse toSummary(ChatConversation c) {

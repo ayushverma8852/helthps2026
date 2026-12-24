@@ -54,6 +54,12 @@ class HealthNavigatorIntegrationTest {
         mockMvc.perform(get("/api/public/info"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("HealthNavigator AI"));
+
+        mockMvc.perform(get("/api/location/nearby-hospitals")
+                        .param("lat", "23.2156")
+                        .param("lon", "77.4342")
+                        .param("radiusKm", "7"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

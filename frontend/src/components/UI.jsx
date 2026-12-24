@@ -33,19 +33,24 @@ export function BrandLogo({ compact = false, inverted = false }) {
 export function VerificationBadge({ status, subtle = false }) {
   const label = VERIFICATION_LABELS[status] || status || 'Sample Demo';
   if (subtle || status === 'SAMPLE_DEMO' || !status) {
+    const dotColor =
+      status === 'VERIFIED'
+        ? 'bg-brand-700'
+        : status === 'OSM_COMMUNITY_DATA'
+          ? 'bg-emerald-600'
+          : status === 'PENDING_REVIEW'
+            ? 'bg-accent'
+            : 'bg-amber-500/80';
     return (
       <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[11px] font-medium text-ink-muted">
-        <span
-          className={`h-1.5 w-1.5 rounded-full ${
-            status === 'VERIFIED' ? 'bg-brand-700' : status === 'PENDING_REVIEW' ? 'bg-accent' : 'bg-ink-muted/60'
-          }`}
-        />
+        <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
         {label}
       </span>
     );
   }
   const styles = {
     VERIFIED: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    OSM_COMMUNITY_DATA: 'bg-teal-50 text-teal-800 border-teal-200',
     PENDING_REVIEW: 'bg-amber-50 text-amber-800 border-amber-200',
   }[status] || 'bg-subtle text-ink-secondary border-line';
 

@@ -87,4 +87,14 @@
     from { opacity: 0; transform: translateY(3px); }
     to { opacity: 1; transform: translateY(0); }
   }
+  .hn-wave-bar {
+    animation-name: hnWavePulse;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    transform-origin: center;
+  }
+  @keyframes hnWavePulse {
+    0%, 100% { transform: scaleY(0.3); opacity: 0.55; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
 }

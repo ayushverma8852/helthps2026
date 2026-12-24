@@ -17,8 +17,14 @@ public final class AssistantDtos {
             @NotBlank(message = "Message cannot be empty")
             @Size(max = 4000, message = "Message is too long (max 4000 characters)")
             String content,
-            String language
-    ) {}
+            String language,
+            @Size(max = 200, message = "Location context is too long (max 200 characters)")
+            String locationContext
+    ) {
+        public SendMessageRequest(String content, String language) {
+            this(content, language, null);
+        }
+    }
 
     public record MessageResponse(
             Long id,

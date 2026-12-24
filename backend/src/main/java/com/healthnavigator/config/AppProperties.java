@@ -16,6 +16,7 @@ public class AppProperties {
     private Uploads uploads = new Uploads();
     private Cors cors = new Cors();
     private Seed seed = new Seed();
+    private Location location = new Location();
 
     public static class Jwt {
         private String secret;
@@ -104,10 +105,53 @@ public class AppProperties {
         public void setPatientPassword(String patientPassword) { this.patientPassword = patientPassword; }
     }
 
+    public static class Location {
+        private String nominatimBaseUrl = "https://nominatim.openstreetmap.org";
+        private String overpassUrls = "https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter";
+        private String userAgent = "AyuSetu-HealthNavigator/1.0 (https://helthps2026.onrender.com)";
+        private int connectTimeoutSeconds = 10;
+        private int readTimeoutSeconds = 20;
+        private long nominatimMinIntervalMs = 1100L;
+        private long overpassMinIntervalMs = 1000L;
+        private long geocodeCacheTtlSeconds = 86400L;
+        private long overpassCacheTtlSeconds = 900L;
+        private int maxCacheEntries = 500;
+
+        public String getNominatimBaseUrl() { return nominatimBaseUrl; }
+        public void setNominatimBaseUrl(String nominatimBaseUrl) { this.nominatimBaseUrl = nominatimBaseUrl; }
+        public String getOverpassUrls() { return overpassUrls; }
+        public void setOverpassUrls(String overpassUrls) { this.overpassUrls = overpassUrls; }
+        public List<String> getOverpassUrlList() {
+            if (overpassUrls == null || overpassUrls.isBlank()) {
+                return List.of("https://overpass-api.de/api/interpreter");
+            }
+            List<String> list = new ArrayList<>();
+            Arrays.stream(overpassUrls.split(",")).map(String::trim).filter(s -> !s.isEmpty()).forEach(list::add);
+            return list;
+        }
+        public String getUserAgent() { return userAgent; }
+        public void setUserAgent(String userAgent) { this.userAgent = userAgent; }
+        public int getConnectTimeoutSeconds() { return connectTimeoutSeconds; }
+        public void setConnectTimeoutSeconds(int connectTimeoutSeconds) { this.connectTimeoutSeconds = connectTimeoutSeconds; }
+        public int getReadTimeoutSeconds() { return readTimeoutSeconds; }
+        public void setReadTimeoutSeconds(int readTimeoutSeconds) { this.readTimeoutSeconds = readTimeoutSeconds; }
+        public long getNominatimMinIntervalMs() { return nominatimMinIntervalMs; }
+        public void setNominatimMinIntervalMs(long nominatimMinIntervalMs) { this.nominatimMinIntervalMs = nominatimMinIntervalMs; }
+        public long getOverpassMinIntervalMs() { return overpassMinIntervalMs; }
+        public void setOverpassMinIntervalMs(long overpassMinIntervalMs) { this.overpassMinIntervalMs = overpassMinIntervalMs; }
+        public long getGeocodeCacheTtlSeconds() { return geocodeCacheTtlSeconds; }
+        public void setGeocodeCacheTtlSeconds(long geocodeCacheTtlSeconds) { this.geocodeCacheTtlSeconds = geocodeCacheTtlSeconds; }
+        public long getOverpassCacheTtlSeconds() { return overpassCacheTtlSeconds; }
+        public void setOverpassCacheTtlSeconds(long overpassCacheTtlSeconds) { this.overpassCacheTtlSeconds = overpassCacheTtlSeconds; }
+        public int getMaxCacheEntries() { return maxCacheEntries; }
+        public void setMaxCacheEntries(int maxCacheEntries) { this.maxCacheEntries = maxCacheEntries; }
+    }
+
     public Jwt getJwt() { return jwt; }
     public Groq getGroq() { return groq; }
     public Ocr getOcr() { return ocr; }
     public Uploads getUploads() { return uploads; }
     public Cors getCors() { return cors; }
     public Seed getSeed() { return seed; }
+    public Location getLocation() { return location; }
 }

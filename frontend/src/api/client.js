@@ -341,7 +341,7 @@ export function createApiClient(options = {}) {
 
       return response;
     } catch (error) {
-      if (!error?.response && isTransientNetworkError(error)) {
+      if (error?.code !== 'ERR_CANCELED' && error?.name !== 'CanceledError' && error?.name !== 'AbortError' && !error?.response && isTransientNetworkError(error)) {
         backendReachable = false;
         probePromise = null;
         setConnectionState(

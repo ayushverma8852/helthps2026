@@ -10,6 +10,7 @@ export const VERIFICATION_LABELS = {
   SAMPLE_DEMO: 'Sample Demo',
   PENDING_REVIEW: 'Pending Review',
   VERIFIED: 'Verified',
+  OSM_COMMUNITY_DATA: 'OpenStreetMap',
 };
 
 export const COST_ITEM_CATEGORY_LABELS = {
